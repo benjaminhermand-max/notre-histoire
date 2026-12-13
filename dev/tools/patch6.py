@@ -78,31 +78,36 @@ RX(r"async function clash\(p\)\{.*?\n\}\n(?=async function duel)", """async func
 """)
 
 # ---- Le dé : 1 à 3 de base, dé doré (1 à 6) et double dé (2 × 1 à 3) en boutique
-R("  d2:{n:'Double dé',i:'🎲',c:5,d:'Lance 2 dés ce tour-ci.'},", "  d2:{n:'Double dé',i:'🎲',c:6,d:'Lance deux dés de 1 à 3 (de 2 à 6) pour ce tour.'},")
-R("  d3:{n:'Triple dé',i:'🎰',c:10,d:'Lance 3 dés ce tour-ci.'},", "  d3:{n:'Dé doré',i:'🌟',c:4,d:'Lance un dé de 1 à 6 pour ce tour.'},")
+R("  d2:{n:'Double dé',i:'🎲',c:5,d:'Lance 2 dés ce tour-ci.'},", "  d2:{n:'Double dé',i:'🎲',c:3,d:'Lance deux dés de 1 à 4 (de 2 à 8) pour ce tour.'},")
+R("  d3:{n:'Triple dé',i:'🎰',c:10,d:'Lance 3 dés ce tour-ci.'},", "  d3:{n:'Dé doré',i:'🌟',c:2,d:'Lance un dé de 1 à 6 pour ce tour.'},")
 R("Ton adversaire ne lance qu\\'un dé de 1 à 3 au prochain tour.", "Ton adversaire ne lance qu\\'un dé de 1 à 2 au prochain tour.")
 R("Au prochain tour, tu ne lances qu\\'un dé de 1 à 3.", "Au prochain tour, tu ne lances qu\\'un dé de 1 à 2.")
 R("🚧 Bouchon : dé de 1 à 3 au prochain tour", "🚧 Bouchon : dé de 1 à 2 au prochain tour")
 RX(r"^(const ITEM_ART=.*?;)$", r"\1\nITEM_ART.d3='data:image/webp;base64,<<ASSET:it_dedore.webp>>';", flags=re.M)
 R("function dieHTML(){\n  const face=(v,tf)=>`<div class=\"f\" style=\"transform:${tf} translateZ(var(--hs))\">${[...Array(9)].map((_,i)=>`<i${PIPS[v].includes(i)?' class=\"on\"':''}></i>`).join('')}</div>`;",
-  "/* Faces du dé selon son type : 1 à 6, 1 à 3 (chaque valeur deux fois) ou 1 à 2 */\nconst DLAB={6:{1:1,2:2,3:3,4:4,5:5,6:6},3:{1:1,6:1,2:2,5:2,3:3,4:3},2:{1:1,6:1,3:1,2:2,5:2,4:2}};\nfunction dieHTML(max=6){\n  const face=(v,tf)=>`<div class=\"f\" style=\"transform:${tf} translateZ(var(--hs))\">${[...Array(9)].map((_,i)=>`<i${PIPS[DLAB[max][v]].includes(i)?' class=\"on\"':''}></i>`).join('')}</div>`;")
+  "/* Faces du dé selon son type : 1 à 6, 1 à 3 (chaque valeur deux fois) ou 1 à 2 */\nconst DLAB={6:{1:1,2:2,3:3,4:4,5:5,6:6},4:{1:1,6:1,2:2,5:2,3:3,4:4},3:{1:1,6:1,2:2,5:2,3:3,4:3},2:{1:1,6:1,3:1,2:2,5:2,4:2}};\nfunction dieHTML(max=6){\n  const face=(v,tf)=>`<div class=\"f\" style=\"transform:${tf} translateZ(var(--hs))\">${[...Array(9)].map((_,i)=>`<i${PIPS[DLAB[max][v]].includes(i)?' class=\"on\"':''}></i>`).join('')}</div>`;")
 R("async function rollDice(p,count){\n  let max=6,slowD=false;\n  if(p.slow){p.slow=false;slowD=true;count=1;max=3;toast('🚧 Bouchon : dé de 1 à 3','var(--bad)');renderHUD()}",
-  "async function rollDice(p,count,dmax=3){\n  let max=dmax,slowD=false;\n  if(p.slow){p.slow=false;slowD=true;count=1;max=2;toast('🚧 Bouchon : dé de 1 à 2','var(--bad)');renderHUD()}")
+  "async function rollDice(p,count,dmax=4){\n  let max=dmax,slowD=false;\n  if(p.slow){p.slow=false;slowD=true;count=1;max=2;toast('🚧 Bouchon : dé de 1 à 2','var(--bad)');renderHUD()}")
 R("<div class=\"dicebox${slowD?' redd':count>1?' gold':''}\"><div class=\"dicerow\">${dieHTML().repeat(count)}</div>",
   "<div class=\"dicebox${slowD?' redd':(count>1||max===6)?' gold':''}\"><div class=\"dicerow\">${dieHTML(max).repeat(count)}</div>")
 R("cubes.forEach((c,i)=>{const [rx,ry]=FACE_ROT[vals[i]],",
   "const poss=vals.map(v=>pick(Object.keys(DLAB[max]).filter(k=>DLAB[max][k]===v).map(Number)));\n  cubes.forEach((c,i)=>{const [rx,ry]=FACE_ROT[poss[i]],")
-R("  let dice=1;\n", "  let dice=1,dmax=3;\n")
-R("if(r==='d2')dice=Math.max(dice,2);if(r==='d3')dice=3;", "if(r==='d2'){dice=2;dmax=3}if(r==='d3'){dice=1;dmax=6}")
+R("  let dice=1;\n", "  let dice=1,dmax=4;\n")
+R("if(r==='d2')dice=Math.max(dice,2);if(r==='d3')dice=3;", "if(r==='d2'){dice=2;dmax=4}if(r==='d3'){dice=1;dmax=6}")
 R("${dice>1?` · ${dice} dés`:''}", "${dice>1?' · 🎲 double dé':dmax===6?' · 🌟 dé doré':''}")
 R("let total=await rollDice(p,dice);", "let total=await rollDice(p,dice,dmax);")
 R("total=await rollDice(p,dice)}", "total=await rollDice(p,dice,dmax)}")
+
+R("bouchon:{n:'Embouteillage',i:'🚧',c:7,", "bouchon:{n:'Embouteillage',i:'🚧',c:4,")
+R("vol:{n:'Petit larcin',i:'🤏',c:8,", "vol:{n:'Petit larcin',i:'🤏',c:4,")
+R("navette:{n:'Navette',i:'🚌',c:12,", "navette:{n:'Navette',i:'🚌',c:6,")
+R("vip:{n:'Porte-bonheur',i:'🍀',c:3,", "vip:{n:'Porte-bonheur',i:'🍀',c:2,")
 
 # ---- Règles
 R("Benjamin choisit le prochain mini-jeu et double sa récompense s'il le gagne.</p>",
   "Benjamin choisit le défi de la prochaine grande étape et gagne 10 macarons de plus s'il le remporte.</p>")
 R("  <p><b>Mini-jeux :</b> tous les 3 tours, un mini-jeu tiré à la roulette.</p>",
-  "  <p><b>Le dé</b> va de 1 à 3. À la pâtisserie, on peut acheter un dé doré 🌟 (1 à 6) ou un double dé 🎲 (deux dés de 1 à 3), pour un lancer.</p>\n  <p><b>Mini-jeux :</b> seulement aux grandes étapes, pour gagner le souvenir.</p>\n  <p><b>Même case :</b> un bisou 😘, et chacun gagne 2 macarons.</p>")
+  "  <p><b>Le dé</b> va de 1 à 4. À la pâtisserie, on peut acheter un dé doré 🌟 (1 à 6) ou un double dé 🎲 (deux dés de 1 à 4), pour un lancer.</p>\n  <p><b>Mini-jeux :</b> seulement aux grandes étapes, pour gagner le souvenir.</p>\n  <p><b>Même case :</b> un bisou 😘, et chacun gagne 2 macarons.</p>")
 R("la pâtisserie (dés en plus)", "la pâtisserie (dé doré, double dé)")
 
 # ---- Typographie française : espace insécable avant : ! ? ; » et après « (rien ne commence une ligne)
@@ -131,5 +136,5 @@ R("async function radioNext(){", "/* Les 100 premiers titres de « Anita ChOu »
 R("d\\'abord le 3e étage, puis le 1er étage du même immeuble.", "d\\'abord le 3e étage, puis le 1er étage du même immeuble à partir de 2017.")
 R("d:'Même immeuble, deux étages plus bas : on descend l\\'escalier avec les cartons.'", "d:'En 2017, même immeuble mais deux étages plus bas : on descend l\\'escalier avec les cartons.'")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh6.html'), 'w', encoding='utf-8').write(S)
 print('patch6 ok')

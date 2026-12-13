@@ -681,12 +681,12 @@ const SOUV={
 const BR_VAL=10, BR_BONUS=20;
 const SCENE_ORDER=['rencontre','motte','verdun','mariageinde','mariagefr','inde2020','cles','luna','mottai'];
 const ITEMS={
-  d2:{n:'Double dé',i:'🎲',c:6,d:'Lance deux dés de 1 à 3 (de 2 à 6) pour ce tour.'},
-  d3:{n:'Dé doré',i:'🌟',c:4,d:'Lance un dé de 1 à 6 pour ce tour.'},
-  bouchon:{n:'Embouteillage',i:'🚧',c:7,d:'Ton adversaire ne lance qu\'un dé de 1 à 2 au prochain tour.'},
-  vol:{n:'Petit larcin',i:'🤏',c:8,d:'Pique 5 macarons à ton adversaire.'},
-  navette:{n:'Navette',i:'🚌',c:12,d:'Va directement à la prochaine grande étape. Ton tour s\'arrête là.'},
-  vip:{n:'Porte-bonheur',i:'🍀',c:3,d:'Te protège de la prochaine case rouge, du prochain vol ou embouteillage.'},
+  d2:{n:'Double dé',i:'🎲',c:3,d:'Lance deux dés de 1 à 4 (de 2 à 8) pour ce tour.'},
+  d3:{n:'Dé doré',i:'🌟',c:2,d:'Lance un dé de 1 à 6 pour ce tour.'},
+  bouchon:{n:'Embouteillage',i:'🚧',c:4,d:'Ton adversaire ne lance qu\'un dé de 1 à 2 au prochain tour.'},
+  vol:{n:'Petit larcin',i:'🤏',c:4,d:'Pique 5 macarons à ton adversaire.'},
+  navette:{n:'Navette',i:'🚌',c:6,d:'Va directement à la prochaine grande étape. Ton tour s\'arrête là.'},
+  vip:{n:'Porte-bonheur',i:'🍀',c:2,d:'Te protège de la prochaine case rouge, du prochain vol ou embouteillage.'},
 };
 const SHOPS={
   banque:{n:'La pâtisserie',i:'🧁',f:'#ff8fb1',items:['d2','d3'],d:'Des douceurs pour avancer plus vite.'},
@@ -731,11 +731,12 @@ const SXF=1;const sx=x=>x;
 const WORLD={x:-170,y:-60,w:3320,h:1680};
 const FR={x:-60,y:50,w:2250,h:1500}, IN={x:2390,y:60,w:690,h:1480};
 const K={
-  cuisine:[110,1460,'start','Côté cuisine'],
-  salle:[110,1230,'start','Côté salle'],
-  rencontre:[430,1350,'scene:rencontre'],
-  motte:[1000,1410,'scene:motte'],
-  verdun:[1560,1340,'scene:verdun'],
+  cuisine:[70,1425,'start','Côté cuisine'],
+  salle:[250,1425,'start','Côté salle'],
+  cour:[140,1265,'blue','La cour du lycée'],
+  rencontre:[150,930,'scene:rencontre'],
+  motte:[680,900,'scene:motte'],
+  verdun:[1300,1180,'scene:verdun'],
   fa1:[2070,1330,'blue','Aéroport'],
   mariageinde:[2680,1330,'scene:mariageinde'],
   ia1:[2640,1110,'blue','Aéroport'],
@@ -756,11 +757,12 @@ const K={
 };
 /* [départ, arrivée, points de passage, cases, vol en avion] */
 const CHAINS=[
-  ['cuisine','rencontre',[[270,1460]],['mystere']],
-  ['salle','rencontre',[[270,1240]],['mystere']],
-  ['rencontre','motte',[[640,1420]],['blue','shop:banque','red']],
-  ['motte','verdun',[[1200,1320],[1400,1290]],['blue','souvenir:fournil','lucky']],
-  ['verdun','fa1',[[1760,1250],[1920,1300]],['souvenir:escalier','roue']],
+  ['cuisine','cour',[],[]],
+  ['salle','cour',[],[]],
+  ['cour','rencontre',[[95,1100]],['mystere','blue']],
+  ['rencontre','motte',[[300,860],[480,905]],['blue','shop:banque','red']],
+  ['motte','verdun',[[900,875],[1100,890],[1290,950]],['blue','souvenir:fournil','objet','red','lucky','blue']],
+  ['verdun','fa1',[[1380,1330],[1700,1385],[1900,1320]],['blue','souvenir:escalier','mystere','red','roue','blue']],
   ['fa1','mariageinde',[],['avion'],1],
   ['mariageinde','ia1',[[2770,1220]],['mystere']],
   ['ia1','fa2',[],['avion'],1],
@@ -905,7 +907,7 @@ function nextDefi(){if(!defiDeck.length)defiDeck=shuffle(DEFIS);return defiDeck.
 const others=p=>S.players.filter(o=>o!==p);
 function save(){if(S&&!S.free)store('nh-save',S)}
 function newGame(rounds){
-  S={v:3,round:1,maxRound:999,mgEvery:3,order:shuffle([0,1]),turnIdx:0,phase:'turn',forced:null,bizuDouble:false,lastGame:null,cur:null,over:false,firstAt:{},benita:false,
+  S={v:4,round:1,maxRound:999,mgEvery:3,order:shuffle([0,1]),turnIdx:0,phase:'turn',forced:null,bizuDouble:false,lastGame:null,cur:null,over:false,firstAt:{},benita:false,
     players:DEF.map((d,i)=>({id:d.id,name:d.name,nick:d.nick,color:d.color,emoji:d.emoji,seat:i,avatar:AV[i]||null,ducks:5,pos:d.start,prev:null,souvenirs:[],items:[],powerUsed:false,skip:false,slow:false,vip:false,water:false,wait:null}))};
 }
 const def=p=>DEF.find(d=>d.id===p.id);
@@ -991,7 +993,7 @@ const BR_ART=Object.fromEntries(Object.keys(SC).map(k=>{const s=SC[k],fs=s.name.
   return [k,['data:image/svg+xml,'+encodeURIComponent(svg),[220,260]]]}));
 const RAKE='data:image/webp;base64,UklGRgYWAABXRUJQVlA4WAoAAAAQAAAAxwAAxwAAQUxQSDsJAAAB8Mf8/2LF/f89Zo7gruvuXl13qXu7NGt1b9mtu3upuwuhwtbdbUPdyQmBUDcIOSFkczJ55pFH7skw5zDDnnnw1+vViHDgtm0kycGMdzHXXm630xfQkKH//Od/drHz8+whAGvcqS90tDXVFWhP/C549cdm3U2kEWxYhBn47Yio4iyDEXgkBnh/YUTtjRqFkS5h4N0FSpu8dkgGAGbgpbGKM6C5c7TGtA0IwHBNpb4t79MZnh7gHN0nFWlbG2EAf+af9VFdKeiAEV/GADtW6GpGtAEMvxu8O9nStAqvE7A/www8NIE01ehmgMWfEeDCMlXPs9cbQUxya6mq3dT5rf4N0H1wXNWWuK7DrxEGvllhqWo27wwSmU3TVTU1VzqQAGYCqWpuChI0fJGqvT1rzgtBgmbnuXmqhv+yRJCgSRyaq6nJOaQ1kNnfVtUckfQdmQZ4aa6qpuLCviCRuX0UaarKu+DXsMBcU6tqZE5rDBKZzjUVuprmIEHTtSFf1X7ruq8A49t0bshRddx53Y9BNtixd0RTk1/fEyT839jb1tSU1SeDhP9DI0lVc5H/8GdIwyhVzYSH/BtAzixUNfwnPhQkaP44TlezcEcQ81ddVFMTXeHfGODjJaqa2JZ/AJYhYdyz+GTX+B/3vHe8qqa0IUhk4v7hpKnG3Om/By7oO71EVTPvXcD4H/c8KKZqD3xBS5Cg+WKNqiZn0y+BzCJVg6bgBAMw/Jonpqhqhl9vwD6NANdUkKrmdkD8R+Z5ug4e7PZykGGQ3rocXW+jfR8kaH7UNfxzj2wL1NubZatqzkwFiczm2ZampurSlO/engC3V+t68+nhIJHpXK7rH9WZTweJzPYz5+ZoahYHikx8t5eqvb0DvvNvGLi6QNUR3ON7AYbf03WsszU15ef0Qfwa4IExUU2fGP4Y/Bph4PM3Ljlu/ui8mI6HsyY/GiAyvepMNF9+wB6TCnMs9czuX/g2wmwyXFBPovGCA/aqKratjBRVV6rSG4yt+spj/EqEDadflXS///QZ+00oi0WJqPjcLjbfrI6oEv6ndGUwQQ7HhtO/FK2f3Lj/0lZ41JxHmqjk1H6D4JIBvuMsrgwuIdLFXAMIexikw6V/x4WdW7bsPjI3pogZey92pTq+uat+8YTCqBKRueAt3jVk+sEmP37sggP2rC62Q9842OvBu2ohkuEbDnR9+PTp88eXhrrlzvsLgl2p/k1NpqZu+5UHza3ItcJZDYOxGuw03dn5dP1ueSFk+uAsBjdN0a/2DeEz0U/SVlm2q2smhK6OcslCiUH3+NDdPUtCkI0yaM8NW90CRpbWkWFjZpYuwLIjEraNd2TpSmCqwrZan60PGfNDN1mpF5KlrKHQbSycpVweOvbK2sWd4ft7/V12lqAlPkT0JaSzIHwDnD1ZuWK8H8IhnXuyciU9Syl8LMpGWDZQCFmejRjMDyNHw2Th3n/kh5GjshC+siacE9/Akm0+VULh1LlpK++uIrt+I8NhnToTaYBkKMkK+05oRzjt0yFA71f9rr3e2dWWz1xaGOKZIx1gdO7RKiKpKSsGNf/Fz4U4JRRmbYMR7DkfzHgiesXgN2SS4XBimKtCzUgDgzsjj4IFk62mwSvzrgCCh67PeKHJcE8ysZpdTGlVnzA+jBR+56NYfG0mZv9jIYyGFem28aX3p1O4tQzMOIHqwYyTaIKvA/gqQcfwp2Dw+Sr2vslYa0co5BQnwfgrHmsDS08VLRj4g3/6C3D6T08Axm0Tv4Iwtu7Fgu6Tujxvp8MnU/h1AZixgpaCGY02nQGTefvOvMKWTFciLnVU2yMsv039BozFt4EBGGxSgJEMg2bLera/lpJ1DTjtmCwiv9RQycsQgeCt9d9ABIkiOhIsOOA2ONi41eWfDmzX4Day1QwWM4qGJ4UlUUi5b3mqG4Dn7aqh6OUQEbyfU+QW4zyKJ2DwaCMM6i9BCjfmV8VIA60EM7YSbQIzriSq7BIRPDx31gHJtLLWeeodu6L/OD1ldAkcNJ3rcsIGSfHVpITyfgOjI5dydoAlNZxoFkQkNY1oZh+YkagmWgURxvF0ENhgC+3n8kSdy20rkFLklv42MGN/oj3AjCabaCOM4J9yolmeqVatVUSrWZiTZdFWGHnfGglBewMYrw/7Bp/UqMFoRxjfxMi6FyxYRGTdCWa8mpden8SJzgQzLqRtMDAFlS6/3QXBj/H8WYrMSbBeBgtmEVV1C0tnEVHcE5ovx9zqFTG4wqLcBBh/5S5y4YIqCDrXJyGoJVW0GMK4nYiOB7PnZ1b2C8TgHCKaDxHmYURnwDBmVEFcKiD4Y8lvBlKmC7FWMJLlRLGvwGymEtHuYGHsTkTXgBknE40CjBxaBcAURdrAsu/TwPGkidI///XUv4swWqLe+zIiiQKiyiQYiRzK+REOrh8tYEy1voCDRUUbxuoz6TslnveIrIfAjKOIyH4azJ5uzi0wgtlkv5+GwVL7C0nxEtJIDWDxDN1V9gpLVxERTRRh+TzmaQYMjiP71QwstBJwMF8lZokwnrCI6ELvHwci62GwYAZRUS8MriPahlQay2mT4MaoSkRbwLJzpEtFEoy2OBHtCTFyAlH8R5f3bToZKdw4wrisIBo+wSKddBSYcRER0U0wguku+Z2eDjjRw3Dwrk2nuNyW+7k4vEq12d47wfgm6rIUbDzvpPWyyz+FRA9k4vZoCxzsrRnW0zBwalyqHRi8ZBHRlS59JQNwP61wcK5NmmkbDGONZw6SSyLX03QZ9Ban4X36XqLa8RapxiKw8XYLnnAx5S4bBuIM7uPHSD/NATNu7OcEl1SZS91AHAbgSAUp7YXpf5eIDk7n2Iy8Y1Nk87MHWAqS/4/LG/0clob1VBr3w5H3bSLS0BEVdLm8lXlhveTdzXqM+7DdIo9UXKQ/uDydF1y6ConOAVJTSU1Kky5PW2kjzU65BwcvWESxDddPJD2ZAzY4mVyaXP4qcNkOR5os0la7pbdbViMcvGy5vCF9aCJ1WeL9d0Nkv5z2NaY1wF9z9OVCGMactMD0LIimrywifbkURjDWpaRPHH7aIrV1Sz/jXOIJT79HbaJfwOCXfE9itv9xYVRvYq3icGuM+pWTS4or8jmAN2waAjS2pfPVETQkKF4QoSFD//nP//2AAABWUDggpAwAAFA2AJ0BKsgAyAA+YSySR6QiIaElWSl4gAwJZW7hc0EQuM/TcYPxLIJd6DGflT0CulL5gPO39M/+59IDqG95S/dzK3GH/1z8l/NfypfEs+LFP1fZq/yHjv5CPFLUI9obtnaL0CMC/5vzU8QDyt/2vgKfdP+f7BHiH/+X+x84P03/5/9T8A38z/uf/W9bb//+4/0av2g//5BJ0UWr3d1hCxXu7u7ulh2ca5yk5GKb7JxP4HjfppbQpXCIiDKIrI/92lmRQbfrSQywR17YTBjglK9R+ejSCdFFq2rV6N3YVxwPd7ZAZcmLGAvna0+KHbbr8Ynd0wYvSLX1/vX3hIosbKbXnSjMOgDYIjW85RYecXaZmZeTTz54CLt3R4HnyGloBHRvicFolrIbTNy6PfP+lbnGvrPUvCshrBxcwV7BVHd3Qm+QLKZCksKsElFxIMWx1jHc7SGj4GZSH1Ig8cDKYOdVQO8UAs2bkzW+Sbjo1F/eKumWpkeiMzqbf4FuPVkyJb+cvli+QO4Daa3rKl5CIME56/ZH/MXEDySRE2/r0UWjhvxxt0dnBRnmYSrUotXu7u7u7u7u7u7u7ukAAP7/ps2W+TUf+483AC2u2kzlb+i8zdVt7JTPjD3oWwAxsIe3F79UUsGix+bXC/LA2f858PKywDctyMtRHAfEgm61bVPsW1bA0be6jKJU6fVARx+Bk07cLEICI//vNtOG7i5awpf/8IFKXL/4cQ0sqTeRIgNig6LDZVZWEt/8mOD1LxLsBDSl4ptAfOE2UaSrgpPp5JnkdvOF7JlelVeH+7zhSlec+hCbkVB6MrAtG7UNdUHn7nhYivWSj2IVCMCXUc/nj0dIdZe7BZ24/BnnkOBcSJwfKIwJ9QiBnerJhwWQuJ8iVKsGkCSluageF1KI13W53F6l30b/BT3mcAhaHn3GXXQ4oY+2rCd8Ad32jD4K7ECbdQlonPcWnmdplJGD5vSFrrKWaDagDI9Fk0dTCTO1nPi77aeYULVDsKvKTqGGyO4U5mgGzvvNfFk8I6njd9/G6OxFHRAR45zwRT3D8b9Er8sOI/s3oFvfQ6AL6wNsH/R0BMbUfVA9MdK4Ts/P9uP2pc4uYcndzCF3UANOJxmLVmCyWfrDs4nU3knDSLYjl5zyvWQvYsGFy093BnUUa1n5K1DelJJ/LSgYmRCs8jehcK9bxHeLWsSehz3p9DlQdKqGr70tJgHN6ejij2nYn091jbxJfcDLktyxsUucMx62qxCrmpzHuHezaOR+AYLQfdI1Bg14n3HpQc+B2Ym27cR9dLnSgNCNIvsZtXQPRCgYr4DyNCJp3apv7MR+X4yhFTTA6AzppPM9r7t8ZO38y1+jLMOnWeLJiRlmOCBtNPE+2Ce6yVC2frJh0+n1Eei7/h11r8+q12hMq34B2Xyw2yI5hpL0KDZfi9m7VZsUgAF51k3+mkbnf8GVCJqt1LeMwWNlONXn2AKTjeKYa+82kOw6XpLt7GO+fHtCo3ba8mLG6zQGHXrwpYERidCX5jJjO/WzQ3DUAgenkxpEDQo2An4pSfVdlPXhCI3SWHeEMiMPFPCwdVX2irG+YNsY6thGmuHRcZzFFK3772rwa1raLbxOm6oISeUBxOrnGQY04fCFK9mQ4N7aEWfL5EIYx1hFvlyC/cj5RaXY9zYXRwVcFYvtglT4pTf2nN72ZqyoxtAO5UMVt9NgQQlmym0VA/gu/Ly+CN9n40Nuk9E/0OHWKZLAqCUvcvB4ZtaNH8Dv4+PJ5PI3A/G4DrlSqwvVBR8e1XrSv8SUENUsp4weNzlb5AmVV+/CriFQv7p0EkcN28LTfyye4x/9OioOuqhPVEv1IuIyDV8vZ9oM/zGhI8kt4qfCPKrSVLwQ/t5x8kN4FTA/O3VCDSJVZK4xKAmg2XS4+uLDlCzuZ2BwAOjtfgyIIYDyHizTg5/BD/58GLf+7cEINK9pecox6Mide3Hkg4naANNtNW7h0rMaIgc979KLE1jiCB234Ed7dt+sC1iOXydNFdrsF702VJZ6YBPHMIcRGi52WJM/o0TXI1y697Suj2Qv7zZIc+G3oCHkyVMpL+gnKrHUN4PgppdwsoPx4O/9PN87dzxGvKRZwxZJlNlxeZJY3GwOgQx08oH78CjG/xL8E3hRpCOsE+Zvv0spSN6hVlyvfboVvYxoH6OFvPmw0kXqmS2714DMeMudN7ZWxEv4bSOS/PzdfOkZ+Rt4TDFTpP1Z/nuOZKL/YbeKWM2t+3NA2i1TtkgJeIjb1juWNXN/yN+G0mqAmJm3KGAk353pGXzIEouaqrORlCB6JXs5RKxle3gTfUrinTQ5aqKM/ixCn65w34Ltsv51vZY2aGYpTFoupNum41/SDm6CgWhJXfP1PdxqgxRPKcUE/5uXW7VSUBdaXqed1kw45iVF21b5MTpv7x2uN125K+kqx7/fuxZXS9yyTfF95F7RylhOBp5zmVeBevZuApWONsHy+xvmT2f7jOnuCmxiJcFk/oQLlYhq7WoFwXwpi+4xMOO4LxbYCZVgKaie4pJey921r7GrrS9MsC4MP7e4kzj+Mc/5ibQDyTnQGO0x7pi/Akwsn7sXJGRLQp98ml5v0AlwMq0zGeESrxXgGB0jpz7+L5aR8j6T01B/5Ra6mnbdUx9dn6qLPwY4wHG0KqUL7y0bt0zsgBDQPgAUtdQii/YNTr6yvcqdf7JccPj+j0lDvhZ57PyTalfisgEjKcVTG9y59yrWednKLwE0lGg2Tf6bVsANUiXjarOoqoYPt15QtMbxr2t/nWwYaFrF8oLbOnEa64Lmo/vJXt4k0uzAhSCXuFN6xW+TfvPu/St6DGuoA/3iCWnGaVoE4ZQmxNSqnneL13+ysVHiioIiR3tZmmEJ5hl5cC+t66B4z0PnCh3XN85mdAf1iAUvkp6tMNYA6s36aCg6DCnb727wdlPgrJz9lnzWDDyhYKdP/wL2XH58Ax64j0XPzAj+oirn0BozQBYa1+8faXPyTL//SIpxDNftfsCo4Zb+gfywgd5mzSMV3zCeCM/Z+7PALADIbinedJzLMcYWJpgdabgQpaZ1PjkPLZHuC9QAeRwQy63eYaJvKZWc+G37IFpP4L/NKoVq3c/lTrmry+h7god5n2nt21LNvjygKsyhAFPuf31D8AvfBSSso8886HFd1XWt1o9ccptr1frx836zHv3egFFDdsSlD2AU49+Xkn5e7Xr2Ir7/4tYoFZvAEtcTla0Gk1mW3KXzphWXR4DLcFLblYhjQBgu1jYLV5e768as3828YLbWFc6RVQA9jF/yvGlU7/0rqosq4hwvAM8yRabTvP1+QUhRHoaV2rgz30fGafZvPO5B8LA+zqOLAsfMIlmUHtfzIbMzR1Kr7GBVNMgKFvvuEkAwjN3UQ68KA4rg9bdZoFUM+IhOSNmThSywtvGWsqp+kKA6U2tAb/r1w0k38JMoYr5/zRzvrnIE9Y9gqmFOE8fnpFdzLSe14TtxHa1OdyesMjkkaJc8AXN90kk9O8V7FR674d3Qv1fuW2gnLOz4/jbdQSWt5+nwDiRrhWbLfuKF7IJOfAp9CZqvOa7T1FFfDtfvTwHae94Mn69OhbroIqg/u7twdStj/yasiPrR+dIv+tHlWLu2S8zUM1bZ+nkRMkeqWc/nhfw2BapjurSqDDNQbpIZ4xue9wHbZuq9JI708NLgYeKI0QSuqXaWWkHtNEq/SvUju1tWe7Rzno/Iz/0yDuUWeRoS9XQ1m+cj5mIPZIPN0Ty//A2p3fXemWoR+4bQ0PLNyE6Pl+/2KyF/PA/tBa6gg9PDOwDwDa4ATlh/jmuTZc6D0DdhHr0QMMl+DTePxZFhilpEmqwOAera885waxurhmWhGyVZK1uWi6EcBEZ4l/nnNJ1Y3KhOBUWSJ38GwagLwQwNrVtcRhoIBZC3yKNV+FbMoPsIS+x93Z9cORPN6TNwqk9pOY3vasW5PTVv+bhmw1MBRbYmFULv8LrZY0gNScd7Fr/9UnAfXWsHwidHGzPTlHOkJfqYVOOPDwhTFiItuieUYkvfxMI+3dCUXI7jwqJBpYWhXLYvUL/Y3MaDpBprE99mTDNWU6IXaY+4zjxCzIq3E2Ifk/kh+2kXGtni4lJ1M0XJxF3efVfSfrYebAO5Np04oA3xpugLcuosaCXB9FRirY8gxE1hbVqGW6j6JBkFG6LM2eE33m6v4FgtYKcjkN8eW61JM2g3hfAlGbxnWD9XbdGpFUCEbtWfzfMiY4YnzXzz1ZrWCemrpr890EKTO+KBC60K69PXFCjeBzME/abmxhwAAAAA';const RAKEI=`<img src="${RAKE}" alt="" style="width:90px;height:90px">`;
 MYST.forEach(c=>{if(c.t==='Shift Aspirator surprise')c.i=RAKEI});
-const DECO=[['lycee',470,1225,300,0],['hotel',770,1310,210,0],['motte',1000,1300,190,0],['fournil',1215,1268,190,0],['verdun',1430,1255,160,0],['mairie',1470,1010,200,0],['mandap',2925,1480,250,0],['maisoninde',2925,1010,250,0],['cles',1585,630,210,0],['maternite',610,640,170,0],['moutiers',150,650,240,0],['temple',2935,560,210,0],['hopital',800,395,220,0],['arche',190,465,200,0],['avion',2290,1040,160,1],['avion',2290,600,150,0]];
+const DECO=[['lycee',470,1480,300,0],['hotel',450,1185,200,0],['motte',700,1190,180,0],['fournil',945,1190,180,0],['verdun',1150,1480,160,0],['mairie',1470,1010,200,0],['mandap',2925,1480,250,0],['maisoninde',2925,1010,250,0],['cles',1585,630,210,0],['maternite',610,640,170,0],['moutiers',150,650,240,0],['temple',2935,560,210,0],['hopital',800,395,220,0],['arche',190,465,200,0],['avion',2290,1040,160,1],['avion',2290,600,150,0]];
 function decoBox(d){const [k,cx,by,w]=d,[iw,ih]=DECO_ART[k][1],h=w*ih/iw;return{x:cx-w/2,y:by-h,w,h}}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 function isFree(x,y,m=70){
@@ -1375,7 +1377,7 @@ async function playTurn(p){
     await info(inf?'🚑':'🚽',inf?'Toujours à l\'infirmerie…':'Toujours aux WC…',`${esc(p.nick)} ${inf?'est encore en observation':'fait encore la queue'}. Tour passé.`,inf?'#d23c4b':'#5d6a8a');
     return;
   }
-  let dice=1,dmax=3;
+  let dice=1,dmax=4;
   while(true){
     const ch=[{label:'🎲 Lancer le dé',value:'roll',cls:'primary'}];
     if(p.items.length)ch.push({label:`🎒 Objets (${p.items.length})`,value:'items'});
@@ -1383,7 +1385,7 @@ async function playTurn(p){
     const msg=`À toi, <b style="color:${p.color}">${esc(p.nick)}</b>${dice>1?' · 🎲 double dé':dmax===6?' · 🌟 dé doré':''}${p.slow?' · 🚧 bouchon':''}`;
     const v=await actionBar(p,ch,msg);
     if(v==='roll')break;
-    if(v==='items'){const r=await useItem(p);if(r==='d2'){dice=2;dmax=3}if(r==='d3'){dice=1;dmax=6}if(r==='end'){save();return}}
+    if(v==='items'){const r=await useItem(p);if(r==='d2'){dice=2;dmax=4}if(r==='d3'){dice=1;dmax=6}if(r==='end'){save();return}}
     if(v==='power'){const r=await usePower(p);if(r==='end'){save();return}}
   }
   if(overview){overview=false;renderHUD();await camOn(p,400)}
@@ -1411,12 +1413,12 @@ async function playTurn(p){
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const FACE_ROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],5:[-90,0],2:[90,0]};
 /* Faces du dé selon son type : 1 à 6, 1 à 3 (chaque valeur deux fois) ou 1 à 2 */
-const DLAB={6:{1:1,2:2,3:3,4:4,5:5,6:6},3:{1:1,6:1,2:2,5:2,3:3,4:3},2:{1:1,6:1,3:1,2:2,5:2,4:2}};
+const DLAB={6:{1:1,2:2,3:3,4:4,5:5,6:6},4:{1:1,6:1,2:2,5:2,3:3,4:4},3:{1:1,6:1,2:2,5:2,3:3,4:3},2:{1:1,6:1,3:1,2:2,5:2,4:2}};
 function dieHTML(max=6){
   const face=(v,tf)=>`<div class="f" style="transform:${tf} translateZ(var(--hs))">${[...Array(9)].map((_,i)=>`<i${PIPS[DLAB[max][v]].includes(i)?' class="on"':''}></i>`).join('')}</div>`;
   return `<div class="die3w"><div class="dshadow"></div><div class="die3">${face(1,'')}${face(6,'rotateY(180deg)')}${face(3,'rotateY(90deg)')}${face(4,'rotateY(-90deg)')}${face(5,'rotateX(90deg)')}${face(2,'rotateX(-90deg)')}</div></div>`;
 }
-async function rollDice(p,count,dmax=3){
+async function rollDice(p,count,dmax=4){
   let max=dmax,slowD=false;
   if(p.slow){p.slow=false;slowD=true;count=1;max=2;toast('🚧 Bouchon : dé de 1 à 2','var(--bad)');renderHUD()}
   const d=$('#dice');d.hidden=false;
@@ -2529,7 +2531,7 @@ function rules(){
   <p><b>Les cases souvenirs 📸</b> (le fournil, l'escalier, prof à Moûtiers, le diplôme, le concours, l'hôpital) : +3 macarons, +5 si c'est ton souvenir.</p>
   <p><b>Trois boutiques :</b> la pâtisserie (dé doré, double dé), le comptoir (embouteillage, petit larcin) et la boutique souvenirs (porte-bonheur, navette). On achète en passant devant.</p>
   <p><b>Pouvoirs</b> (une fois, puis rechargeables sur les cases 🔋) : Anita peut relancer son dé, Benjamin choisit le défi de la prochaine grande étape et gagne 10 macarons de plus s'il le remporte.</p>
-  <p><b>Le dé</b> va de 1 à 3. À la pâtisserie, on peut acheter un dé doré 🌟 (1 à 6) ou un double dé 🎲 (deux dés de 1 à 3), pour un lancer.</p>
+  <p><b>Le dé</b> va de 1 à 4. À la pâtisserie, on peut acheter un dé doré 🌟 (1 à 6) ou un double dé 🎲 (deux dés de 1 à 4), pour un lancer.</p>
   <p><b>Mini-jeux :</b> seulement aux grandes étapes, pour gagner le souvenir.</p>
   <p><b>Même case :</b> un bisou 😘, et chacun gagne 2 macarons.</p>
   <p><b>Mini-jeux à buzzer :</b> la tablette est à plat entre vous deux. Anita buzze à gauche, Benjamin à droite.</p>
@@ -2576,7 +2578,7 @@ function titleScreen(view){
   if(view)TVIEW=view;
   const t=$('#title');t.hidden=false;
   let saved=load('nh-save');
-  if(saved&&(saved.v!==3||!saved.players||saved.players.some(p=>!N[p.pos]))){unstore('nh-save');saved=null}
+  if(saved&&(saved.v!==4||!saved.players||saved.players.some(p=>!N[p.pos]))){unstore('nh-save');saved=null}
   const head=(ttl)=>`<div class="sbhead"><button class="sbbtn" id="mBack" aria-label="Retour">↩</button><img src="${LOGO}" alt=""><div class="sbtitle">${ttl}</div><button class="sbbtn" id="bFs" aria-label="Plein écran">⛶</button></div>`;
   const foot=()=>'';
   let body='';
