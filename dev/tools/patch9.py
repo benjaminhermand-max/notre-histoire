@@ -137,5 +137,24 @@ R("""  const palm=(x,y)=>`<path d="M${x} ${y} q5 -30 -2 -56" stroke="#7a4a1c" st
   """  const palm=(x,y)=>{const s=(.85+sr()*.35).toFixed(2),f=sr()<.5?-1:1;return `<use href="#${sr()<.35?'palmB':'palmA'}" transform="translate(${x} ${y}) scale(${f*s} ${s})"/>`};""")
 R("h+=x>IN.x?(r<.5?palm(x,y):flower(", "h+=x>IN.x?(r<.5&&isFree(x,y-55,62)?palm(x,y):flower(")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+# ---- Attente aux étapes : jamais de blocage (l'autre est déjà passé, ou attend ailleurs)
+R("""  if(p.wait){
+    const o=others(p)[0];
+    await info(""", """  if(p.wait&&!SC[p.wait])p.wait=null;
+  if(p.wait){
+    const o=others(p)[0];
+    if(o&&o.wait===p.wait){await etapeEvent(p.wait);return}
+    const past=o&&!o.wait&&(TRIG[o.pos]||[]).includes(p.wait)&&o.pos!==p.wait;
+    if(o&&(past||(o.wait&&o.wait!==p.wait))){p.wait=null;renderHUD();save();toast(`⏩ ${esc(p.nick)} reprend la route`,p.color)}
+  }
+  if(p.wait){
+    const o=others(p)[0];
+    await info(""")
+R("btn('give|joker','Rendre le joker'))}", "btn('give|joker','Rendre le joker'))}\n    ${sec('Dépanner',btn('fix|wait','⏩ Personne n\\'attend plus')+btn('fix|both','📍 Les deux sur la case de '+esc(P.nick)))}")
+R("  if(k==='give'){", "  if(k==='fix'){if(v==='wait')S.players.forEach(p=>p.wait=null);else S.players.forEach(p=>devPlace(p,P.pos));renderHUD();save();toast('🛠 C\\'est débloqué','#7fe8ff');return}\n  if(k==='give'){")
+
+# ---- Benjamin garde sa tenue de papa de la naissance de Luna jusqu'au mottai (la tenue de prof revient en 2024)
+R("luna:'b_papa',prof:'b_prof',mottai:'b_kurta',de2024:'b_prof'", "luna:'b_papa',mottai:'b_kurta',de2024:'b_prof'")
+
+open(os.path.join(BASE, 'src/game_nh9.html'), 'w', encoding='utf-8').write(S)
 print('patch9 ok')
