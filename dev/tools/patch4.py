@@ -103,5 +103,5 @@ R("</style>", r""".rx{height:min(200px,30vh);width:auto;display:inline-block;fil
 .fnt b{display:block;font-family:var(--display);font-size:clamp(40px,7vw,90px);color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.7);margin-bottom:14px}
 </style>""")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh4.html'), 'w', encoding='utf-8').write(S)
 print('partie 4 OK')
