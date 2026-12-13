@@ -61,5 +61,5 @@ CSS3 = """
 """
 i = S.index('</style>'); S = S[:i] + CSS3 + S[i:]
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh11.html'), 'w', encoding='utf-8').write(S)
 print('patch11 ok')
