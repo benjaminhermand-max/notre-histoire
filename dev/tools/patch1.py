@@ -21,7 +21,7 @@ def RX(pat, new, cnt=1, flags=re.S):
     S = re.sub(pat, lambda m: new, S, flags=flags)
 
 # ---------- En-tête ----------
-R('<title>Paléo Party</title>', '<title>Notre Histoire</title>')
+R('<meta charset="utf-8">\n<title>Paléo Party</title>', '<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Notre Histoire</title>\n<meta name="claude:search" content="Jeu de plateau sur tablette pour deux joueurs, façon Mario Party. On avance sur un parcours chronologique illustré, avec des grandes étapes, des mini-jeux à buzzer et des souvenirs à collectionner. Style stickers colorés.">')
 R('<link rel="icon" type="image/png" href="data:image/png;base64,<<B64_1>>">', '<link rel="icon" type="image/webp" href="data:image/webp;base64,<<ASSET:anita_head.webp>>">')
 R('<link rel="apple-touch-icon" href="data:image/png;base64,<<B64_2>>">', '<link rel="apple-touch-icon" href="icones/icon192.png">')
 
