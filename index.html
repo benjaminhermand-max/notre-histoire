@@ -652,6 +652,11 @@ body.mgopen{background:#0b1020}
 .plco .plduo{display:flex;align-items:flex-end;height:100%;gap:0}
 .plco .plduo img{height:100%!important;width:auto!important}
 .plco .plduo img+img{margin-left:-18%}
+
+.vsduo{display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.vsduo img{height:min(30vh,220px);width:auto;filter:drop-shadow(0 8px 14px #0007);animation:rxpop .5s cubic-bezier(.3,1.5,.5,1)}
+.vsduo img:last-child{transform:scaleX(-1)}
+.vsduo b{font-family:var(--display);font-size:clamp(28px,6vh,44px);color:#ff4d5e;align-self:center;text-shadow:0 3px 0 #0008}
 </style>
 
 <div id="app">
@@ -1743,7 +1748,7 @@ async function passScene(p,node){
   p.wait=k;renderHUD();save();
   if(!o||o.wait!==k){
     S.firstAt=S.firstAt||{};S.firstAt[k]=p.id;gain(p,3,true);SFX.fanfare();
-    await info(placeIc(k,rx(p,'bravo'))||s.ico,`${esc(p.nick)} arrive à « ${esc(s.name)} »`,`${s.year} · Premier arrivé : +3 ${DUCK}.<br>Les grandes étapes se vivent à deux : ${esc(p.nick)} attend ${esc(o.nick)} ici.`,s.color);
+    await info(placeIc(k,outfitImg(p))||s.ico,`${esc(p.nick)} arrive à « ${esc(s.name)} »`,`${s.year} · Premier arrivé : +3 ${DUCK}.<br>Les grandes étapes se vivent à deux : ${esc(p.nick)} attend ${esc(o.nick)} ici.`,s.color);
     return;
   }
   await etapeEvent(k);
@@ -1757,7 +1762,7 @@ async function etapeEvent(k){
   if(s.soft)await benitaScene();
   else{
     const game=(S.forced&&MG[S.forced]&&DUEL_GAMES.includes(S.forced))?S.forced:pick(DUEL_GAMES),m=MG[game],boost=!!S.bizuDouble;S.forced=null;S.bizuDouble=false;
-    await info(rx2(pl[0],pl[1],'boxe')||m.i,`Défi de l'étape : ${m.n}`,`Le gagnant remporte le souvenir « ${esc(s.name)} » 📸, qui vaut ${BR_VAL} ${DUCK} en fin de partie. L'autre gagne 3 ${DUCK}.${boost?`<br><b>Défi choisi par Benjamin : s'il gagne, +10 ${DUCK} en plus.</b>`:''}<br><small>${m.d}</small>`,s.color);
+    await info(`<div class="vsduo">${outfitImg(pl[0])}<b>VS</b>${outfitImg(pl[1])}</div>`,`Défi de l'étape : ${m.n}`,`Le gagnant remporte le souvenir « ${esc(s.name)} » 📸, qui vaut ${BR_VAL} ${DUCK} en fin de partie. L'autre gagne 3 ${DUCK}.${boost?`<br><b>Défi choisi par Benjamin : s'il gagne, +10 ${DUCK} en plus.</b>`:''}<br><small>${m.d}</small>`,s.color);
     const sc=await RUN[game](pl,{duel:true});
     const [a,b]=pl;let w;
     if(sc[a.id]===sc[b.id]){w=S.players.find(x=>x.id===(S.firstAt||{})[k])||a;await info('🤝','Égalité !',`Le souvenir revient au premier arrivé : ${esc(w.nick)}.`,s.color)}
@@ -1778,6 +1783,8 @@ async function benitaScene(){
   await new Promise(r=>$('#bnok').onclick=r);w.classList.add('out');await sleep(600);w.remove();
   S.benita=true;const fx=$('#fxb');if(fx&&!fx.querySelector('.bcloud'))fx.insertAdjacentHTML('beforeend',benitaCloud());save();
 }
+/* La tenue du joueur à l'endroit où il se trouve */
+function outfitImg(p){const a=artOf(p);return a.full?`<img src="${a.full}" alt="">`:(rx(p,'bravo')||'')}
 /* « de » ou « d' » devant un prénom */
 function deN(n){return (/^[aeiouyhâàéèêëîïôöûüAEIOUYHÂÀÉÈÊËÎÏÔÖÛÜ]/.test(n)?'d\'':'de ')+n}
 /* À qui appartient un souvenir : son propriétaire, ou les deux */

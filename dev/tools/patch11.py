@@ -49,5 +49,17 @@ R("Pour se consoler… un bisou de ${esc(ord[0].nick)} !", "Pour se consoler… 
 R("toast(`🔋 Pouvoir de ${esc(p.nick)} rechargé`", "toast(`🔋 Pouvoir ${deN(esc(p.nick))} rechargé`")
 R("`Le pouvoir de ${esc(p.nick)} est rechargé", "`Le pouvoir ${deN(esc(p.nick))} est rechargé")
 
+# ---- Arrivée sur une grande étape : on voit la nouvelle tenue (et les deux tenues pour le défi)
+R("/* « de » ou « d' » devant un prénom */", "/* La tenue du joueur à l'endroit où il se trouve */\nfunction outfitImg(p){const a=artOf(p);return a.full?`<img src=\"${a.full}\" alt=\"\">`:(rx(p,'bravo')||'')}\n/* « de » ou « d' » devant un prénom */")
+R("await info(placeIc(k,rx(p,'bravo'))||s.ico,`${esc(p.nick)} arrive à", "await info(placeIc(k,outfitImg(p))||s.ico,`${esc(p.nick)} arrive à")
+R("await info(rx2(pl[0],pl[1],'boxe')||m.i,`Défi de l'étape : ${m.n}`", "await info(`<div class=\"vsduo\">${outfitImg(pl[0])}<b>VS</b>${outfitImg(pl[1])}</div>`,`Défi de l'étape : ${m.n}`")
+CSS3 = """
+.vsduo{display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.vsduo img{height:min(30vh,220px);width:auto;filter:drop-shadow(0 8px 14px #0007);animation:rxpop .5s cubic-bezier(.3,1.5,.5,1)}
+.vsduo img:last-child{transform:scaleX(-1)}
+.vsduo b{font-family:var(--display);font-size:clamp(28px,6vh,44px);color:#ff4d5e;align-self:center;text-shadow:0 3px 0 #0008}
+"""
+i = S.index('</style>'); S = S[:i] + CSS3 + S[i:]
+
 open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
 print('patch11 ok')
