@@ -29,5 +29,5 @@ R("    if(!nx)break;\n    p.prev=cur.id;p.pos=nx;", "    if(!nx)break;\n    cons
 S2 = re.sub(r"(\n    p\.prev=cur\.id;p\.pos=nx;[^\n]*\n)", lambda m: m.group(1) + "    if(artOf(p)!==oa&&!p.avatar)toast(`<img src=\"${headOf(p)}\" alt=\"\" style=\"width:34px;height:34px;border-radius:50%;vertical-align:middle\"> Nouvelle tenue pour ${esc(p.nick)} !`,p.color);\n", S, count=1)
 if S2 == S: sys.exit('toast tenue : point d\'insertion introuvable')
 S = S2
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh3.html'), 'w', encoding='utf-8').write(S)
 print('partie 3 OK')
