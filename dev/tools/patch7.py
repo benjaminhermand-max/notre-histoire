@@ -39,5 +39,5 @@ for old, new in [("['lycee',470,1225,300,0]", "['lycee',470,1480,300,0]"),
 # Anciennes sauvegardes incompatibles avec le nouveau tracé
 R("S={v:3,", "S={v:4,")
 R("saved.v!==3", "saved.v!==4")
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh7.html'), 'w', encoding='utf-8').write(S)
 print('patch7 ok')
