@@ -8,7 +8,7 @@ def R(old, new, cnt=1):
     if n != cnt: sys.exit(f'R: {n} occurrence(s) au lieu de {cnt} pour : {old[:100]!r}')
     S = S.replace(old, new)
 
-# ---- Même case : en mode à deux, une carte Kama-sutra au hasard pour après la partie
+# ---- Même case : en mode à deux, une carte du soir au hasard pour après la partie
 R("async function coqDefi(p,force){", "async function coqDefi(p,force,duo){")
 R("<span>pour ${esc(p.nick)}</span>", "<span>${duo?'pour vous deux':'pour '+esc(p.nick)}</span>")
 R("if(kama){B.push(['keep',`💾 Gardée pour ce soir · +3 ${DUCK}`,'primary']);", "if(kama){B.push(['keep',duo?'💾 Gardée pour ce soir':`💾 Gardée pour ce soir · +3 ${DUCK}`,'primary']);")
