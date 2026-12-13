@@ -3,10 +3,13 @@
 Le jeu est construit à partir du moteur de Paléo Party.
 
 - `src/game.html` : le code de Paléo Party, médias retirés (remplacés par des repères `<<B64_n>>`).
-- `tools/patch1.py` à `patch12.py` : toutes les transformations vers Notre Histoire (étapes, plateau, tenues, réactions, décors, règles, radio…).
+- `tools/patch1.py` à `patch13.py` : toutes les transformations vers Notre Histoire (étapes, plateau, tenues, réactions, décors, règles, radio, mini-jeux, album de fin…).
 - `tools/decors.py` : détoure les 15 décors du plateau (images Flow, gardées hors du dépôt).
 - `tools/icon.py` : dessine le logo cœur de l'application (`icones/`).
 - `tools/playlists.py` : les titres des playlists d'Anita et de Benjamin pour la radio.
+- `tools/medals.py` : les médaillons illustrés des grandes étapes (`assets/md_*.webp`).
+- `tools/wheel_hearts.py` : la roue de la fortune en cœurs (`assets/wh_frame.webp`, `assets/wh_hub.webp`).
+- `tools/larcin.py` : l'objet « Petit larcin », le gant qui pique un macaron (`assets/it_larcin.webp`).
 - `assets/` : les images du jeu (tenues détourées, portraits).
 - `blobs/` : les quelques médias de Paléo encore utilisés.
 - `./make.sh` : reconstruit `index.html` à la racine du dépôt.

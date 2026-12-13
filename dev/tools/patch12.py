@@ -27,5 +27,5 @@ R("async function souvenirCase(p,k){", """async function souvenirPass(p,k){
 async function souvenirCase(p,k){
   S.souvSeen=S.souvSeen||{};S.souvSeen[k]=1;""")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh12.html'), 'w', encoding='utf-8').write(S)
 print('patch12 ok')
