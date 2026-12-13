@@ -82,5 +82,5 @@ R("['hotel',450,1185,200,0]", "['hotel',865,1190,185,0]")
 R("['motte',700,1190,180,0]", "['motte',615,1190,175,0]")
 R("['fournil',945,1190,180,0]", "['fournil',1090,1190,170,0]")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh10.html'), 'w', encoding='utf-8').write(S)
 print('patch10 ok')

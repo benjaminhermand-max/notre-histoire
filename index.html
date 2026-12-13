@@ -648,6 +648,10 @@ body.mgopen{background:#0b1020}
 .plco{position:absolute;right:-14%;bottom:-8%;height:62%;display:flex;align-items:flex-end}
 .plco img,.plco .rx{height:100%!important;width:auto!important;max-width:none;filter:drop-shadow(0 6px 12px #0007)}
 .plco .plce{font-size:min(9vh,64px);line-height:1;filter:drop-shadow(0 4px 8px #0008)}
+
+.plco .plduo{display:flex;align-items:flex-end;height:100%;gap:0}
+.plco .plduo img{height:100%!important;width:auto!important}
+.plco .plduo img+img{margin-left:-18%}
 </style>
 
 <div id="app">
@@ -790,7 +794,7 @@ const BV=()=>S&&S.half?5:3;
 function tyOf(t){
   if(t==='coquin'&&!COQ.on)t='blue';
   if(t.startsWith('shop:')){const s=SHOPS[t.slice(5)];return{f:s.f,i:s.i,n:s.n,d:s.d}}
-  if(t.startsWith('souvenir:')){const s=SOUV[t.slice(9)];return{f:'#ffd23f',i:s.e,n:s.n+' · '+s.y,d:s.d+' S\'arrêter dessus : +3 macarons, +5 si c\'est ton souvenir.'}}
+  if(t.startsWith('souvenir:')){const s=SOUV[t.slice(9)];return{f:'#ffd23f',i:s.e,n:s.n+' · '+s.y,d:s.d+(s.who?' S\'arrêter dessus : +5 macarons pour '+(s.who==='anita'?'Anita':'Benjamin')+', +3 pour l\'autre (et +2 pour '+(s.who==='anita'?'Anita':'Benjamin')+').':' Souvenir à deux : +5 macarons.')}}
   if(t==='blue'&&BV()===5)return{...TY.blue,i:'+5',d:'+5 macarons (fin du festival).'};
   if(t==='red'&&BV()===5)return{...TY.red,i:'−5',d:'−5 macarons (fin du festival). Le porte-bonheur t\'en protège.'};
   return TY[t];
@@ -1011,7 +1015,7 @@ const DEFIS=[
 ];
 const MYST=[
   {i:'🌧️',t:'Orage sur la Savoie',x:'Tout le monde perd 3 macarons (sauf porte-bonheur).',f:async()=>{for(const o of S.players){if(o.vip){o.vip=false;toast(`🍀 ${o.nick} est protégé`)}else lose(o,3,true)}renderHUD()}},
-  {i:'☕',t:'Petit café serré',x:'Ton pouvoir se recharge. S\'il était encore disponible, +3 macarons.',f:async p=>{if(p.powerUsed){p.powerUsed=false;renderHUD();toast(`🔋 Pouvoir de ${esc(p.nick)} rechargé`,p.color)}else gain(p,3)}},
+  {i:'☕',t:'Petit café serré',x:'Ton pouvoir se recharge. S\'il était encore disponible, +3 macarons.',f:async p=>{if(p.powerUsed){p.powerUsed=false;renderHUD();toast(`🔋 Pouvoir ${deN(esc(p.nick))} rechargé`,p.color)}else gain(p,3)}},
   {i:'💌',t:'Mot doux',x:'Tu trouves un mot doux dans ta poche : +5 macarons.',f:async p=>gain(p,5)},
   {i:'🧁',t:'Fournée ratée',x:'Les macarons ont croûté… −3 macarons.',f:async p=>{if(p.vip){p.vip=false;renderHUD();toast('🍀 Le porte-bonheur te protège');return}lose(p,3)}},
   {i:'🚌',t:'Navette gratuite',x:'Va directement à la prochaine grande étape.',f:async p=>navette(p)},
@@ -1428,7 +1432,9 @@ function nodeInfo0(id){
     const s=SHOPS[n.t.slice(5)];
     return ask({plain:true,icon:s.i,title:s.n,color:s.f,body:`<p>${s.d}</p><p><small>On peut acheter en passant devant ou en s'y arrêtant. Un achat par passage, 3 objets maximum dans le sac.</small></p><div class="itemlist">${s.items.map(k=>`<div class="irow">${itemIcon(k,64)}<div><b>${ITEMS[k].n} · ${ITEMS[k].c} ${DUCK}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>`,choices:[{label:'OK',value:1,cls:'primary'}]});
   }
-  if(n.t.startsWith('souvenir:')&&PLACE[n.t.slice(9)]){const k=n.t.slice(9),s=SOUV[k];return ask({plain:true,icon:placeIc(k,`<span class="plce">${s.e}</span>`),title:`${s.n} · ${s.y}`,color:'#ffd23f',body:`<p>${s.d} S'arrêter dessus : +3 macarons, +5 si c'est ton souvenir.</p>`,choices:[{label:'OK',value:1,cls:'primary'}]})}
+  if(n.t.startsWith('souvenir:')&&PLACE[n.t.slice(9)]){const k=n.t.slice(9),s=SOUV[k],own=s.who&&S&&S.players?S.players.find(q=>q.id===s.who):null;
+    const rule=own?`Le souvenir ${deN(esc(own.nick))}. S'arrêter dessus : +5 macarons pour ${esc(own.nick)}. Si c'est l'autre, +3 pour lui ou elle et +2 pour ${esc(own.nick)}.`:`Un souvenir à vous deux. S'arrêter dessus : +5 macarons.`;
+    return ask({plain:true,icon:placeIc(k,S&&S.players&&S.players.length?`<span class="plduo">${souvArt(k,id)}</span>`:`<span class="plce">${s.e}</span>`),title:`${s.n} · ${s.y}`,color:'#ffd23f',body:`<p>${s.d}</p><p><small>${rule}</small></p>`,choices:[{label:'OK',value:1,cls:'primary'}]})}
   const t=tyOf(n.t);
   let extra='';
   if(BRANCH[id])extra=`<p><small>Carrefour : le joueur choisit sa route en passant ici.</small></p>`;
@@ -1772,11 +1778,20 @@ async function benitaScene(){
   await new Promise(r=>$('#bnok').onclick=r);w.classList.add('out');await sleep(600);w.remove();
   S.benita=true;const fx=$('#fxb');if(fx&&!fx.querySelector('.bcloud'))fx.insertAdjacentHTML('beforeend',benitaCloud());save();
 }
+/* « de » ou « d' » devant un prénom */
+function deN(n){return (/^[aeiouyhâàéèêëîïôöûüAEIOUYHÂÀÉÈÊËÎÏÔÖÛÜ]/.test(n)?'d\'':'de ')+n}
+/* À qui appartient un souvenir : son propriétaire, ou les deux */
+function souvOwners(k){const s=SOUV[k];return s.who?S.players.filter(q=>q.id===s.who):[...S.players].sort((a,b)=>a.seat-b.seat)}
+function souvArt(k,at){return souvOwners(k).map(q=>{const a=artOf({...q,pos:at});return a.full?`<img src="${a.full}" alt="">`:''}).join('')}
 async function souvenirCase(p,k){
-  const s=SOUV[k],mine=s.who===p.id,v=mine?5:3;
+  const s=SOUV[k],own=s.who?S.players.find(q=>q.id===s.who):null,mine=!!own&&own.id===p.id;
   SFX.fanfare();
-  await info(placeIc(k,rx(p,mine?'surprise':'bravo'))||s.e,`${s.n} · ${s.y}`,`${s.d}<br><b>${mine?'C\'est ton souvenir':'Un souvenir partagé'} : +${v} ${DUCK}</b>`,'#ffd23f');
-  gain(p,v);
+  let msg;
+  if(!own)msg=`<b>Un souvenir à vous deux : +5 ${DUCK} pour ${esc(p.nick)}.</b>`;
+  else if(mine)msg=`<b>C'est ton souvenir, ${esc(p.nick)} : +5 ${DUCK}.</b>`;
+  else msg=`<b>C'est le souvenir ${deN(esc(own.nick))}.</b> ${esc(p.nick)} ${own.id==='anita'?'la':'le'} félicite : +3 ${DUCK} pour ${esc(p.nick)}, +2 ${DUCK} pour ${esc(own.nick)}.`;
+  await info(placeIc(k,`<span class="plduo">${souvArt(k,p.pos)}</span>`)||s.e,`${s.n} · ${s.y}`,`${s.d}<br>${msg}`,'#ffd23f');
+  if(!own||mine)gain(p,5);else{gain(p,3);gain(own,2)}
 }
 
 async function land(p){
@@ -1789,7 +1804,7 @@ async function land(p){
     case 'blue':await info(rx(p,'bravo')||DUCK,'Case bleue',`+${BV()} ${DUCK} pour ${esc(p.nick)}.`,'#2f6bff');gain(p,BV());break;
     case 'coquin':await coqDefi(p);break;
     case 'roue':await wheel(p);break;
-    case 'recharge':if(p.powerUsed){p.powerUsed=false;renderHUD();SFX.fanfare();await info('🔋','Borne de recharge',`Le pouvoir de ${esc(p.nick)} est rechargé : « ${esc(def(p).power)} » est de nouveau disponible !`,p.color)}else{gain(p,3);await info('🔋','Borne de recharge',`Ton pouvoir est déjà chargé : +3 ${DUCK} à la place.`,p.color)}break;
+    case 'recharge':if(p.powerUsed){p.powerUsed=false;renderHUD();SFX.fanfare();await info('🔋','Borne de recharge',`Le pouvoir ${deN(esc(p.nick))} est rechargé : « ${esc(def(p).power)} » est de nouveau disponible !`,p.color)}else{gain(p,3);await info('🔋','Borne de recharge',`Ton pouvoir est déjà chargé : +3 ${DUCK} à la place.`,p.color)}break;
     case 'red':
       if(p.vip){p.vip=false;renderHUD();await info('🍀','Case rouge… mais VIP !','Ton porte-bonheur t\'évite la perte. Il est maintenant utilisé.','#e23b4e')}
       else{await info(rx(p,'oups')||'💸','Case rouge',`${esc(p.nick)} perd ${BV()} ${DUCK}.`,'#e23b4e');lose(p,BV())}
@@ -2932,7 +2947,7 @@ async function start(fresh){
     await info('🎡','Qui commence ?','La roue va désigner qui joue en premier.','#ffd23f');
     {const k=await spinWheel(S.players.map(p=>({t:p.nick,c:p.color})),'Qui joue en 1er ?');S.order=[k,1-k];save()}
     const ord=S.order.map(i=>S.players[i]);
-    await info('💋',`${esc(ord[1].nick)} joue en 2e`,`Pour se consoler… un bisou de ${esc(ord[0].nick)} !`,ord[1].color);
+    await info('💋',`${esc(ord[1].nick)} joue en 2e`,`Pour se consoler… un bisou ${deN(esc(ord[0].nick))} !`,ord[1].color);
     await ask({plain:true,icon:'🎓',title:'Rentrée 2010 au lycée hôtelier',body:`<p>Anita démarre côté cuisine, Benjamin côté salle. Chacun part avec 5 ${DUCK}.</p>`,choices:[{label:'En route !',value:1,cls:'primary'}]});
     if(hymn)hymn.pause();
   }
