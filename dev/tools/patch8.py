@@ -114,9 +114,10 @@ CSS = """
 .cqbtns .btn.primary{background:#ff3d7f;color:#fff}
 .cqkimg{max-width:100%;max-height:36%;border-radius:14px;object-fit:contain;background:#0003}
 .cqfront.wimg{gap:1.2vh}.cqfront.wimg .cqemo{display:none}.cqfront.wimg p{font-size:clamp(14px,2.6vh,20px)}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 4px}
-.kgrid label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#ff3d7f22;border:1px solid #ff3d7f66;font-size:14px;cursor:pointer}
-.kgrid img,.kgrid i{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;font-style:normal;display:grid;place-items:center;background:#0003}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin:6px 0 4px;width:100%;text-align:left}
+.kgrid label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#ff3d7f22;border:1px solid #ff3d7f66;font-size:14px;cursor:pointer}
+.kgrid span{display:flex;flex-direction:column;gap:2px}.kgrid span b{font-size:15px}.kgrid span small{font-size:12.5px;line-height:1.3;opacity:.85}
+.kgrid img,.kgrid i{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;font-style:normal;font-size:26px;display:grid;place-items:center;background:#0003}
 .cqprog{display:grid;gap:10px;text-align:left}
 .cqprog div{display:flex;gap:10px;align-items:center}.cqprog div img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}.cqprog p{margin:0}
 .cqprog>div{background:#ff3d7f22;border:1px solid #ff3d7f66;border-radius:12px;padding:8px 12px}
@@ -127,7 +128,7 @@ i = S.index('</style>'); S = S[:i] + CSS + S[i:]
 
 # ---- Extras : déverrouiller / désactiver
 R("      <h3>🎧 Spotify</h3>", """      <h3>🔒 Mode à deux</h3>
-      ${COQ.on?`<p class="tag" style="font-size:14px">✅ Activé sur cette tablette : 9 cases 💋 et les cartes du soir.</p><p class="tag" style="font-size:14px">Touchez une carte du soir pour lui mettre une image de la tablette. Les images restent sur cette tablette.</p><div class="kgrid">${COQ.d.k.map((c,i)=>`<label>${KIMG[i]?`<img src="${KIMG[i]}" alt="">`:'<i>📷</i>'}<span>${esc(c.n)}</span><input type="file" accept="image/*" id="kimg${i}" hidden></label>`).join('')}</div><div class="trow">${Object.keys(KIMG).length?'<button class="filebtn" id="kimgClr">Retirer les images</button>':''}<button class="filebtn" id="duoOff">Désactiver</button></div>`:`<p class="tag" style="font-size:14px">Entrez le code pour l'activer sur cette tablette.</p><div class="trow"><input id="duoCode" class="duoin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"><button class="filebtn" id="duoOk">Valider</button></div>`}
+      ${COQ.on?`<p class="tag" style="font-size:14px">✅ Activé sur cette tablette : 9 cases 💋 et les cartes du soir.</p><p class="tag" style="font-size:14px">Touchez une carte du soir pour lui mettre une image de la tablette. Les images restent sur cette tablette.</p><div class="kgrid">${COQ.d.k.map((c,i)=>`<label>${KIMG[i]?`<img src="${KIMG[i]}" alt="">`:'<i>📷</i>'}<span><b>${esc(c.n)}</b><small>${esc(c.t)}</small></span><input type="file" accept="image/*" id="kimg${i}" hidden></label>`).join('')}</div><div class="trow">${Object.keys(KIMG).length?'<button class="filebtn" id="kimgClr">Retirer les images</button>':''}<button class="filebtn" id="duoOff">Désactiver</button></div>`:`<p class="tag" style="font-size:14px">Entrez le code pour l'activer sur cette tablette.</p><div class="trow"><input id="duoCode" class="duoin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"><button class="filebtn" id="duoOk">Valider</button></div>`}
       <h3>🎧 Spotify</h3>""")
 R("  on('spIn',spLogin);", """  on('duoOk',()=>{const c=(($('#duoCode')||{}).value||'').trim(),d=coqOpen(c);if(d){COQ.d=d;COQ.on=true;store('nh-duo',c);boardBuilt=false;SFX.fanfare();toast('💋 Mode à deux activé','#ff3d7f')}else{SFX.bad();toast('Code incorrect','var(--bad)')}titleScreen()});
   if(COQ.on)COQ.d.k.forEach((c,i)=>chg('kimg'+i,async e=>{const f=e.target.files[0];if(!f)return;const src=await loadFit(f);if(src){KIMG[i]=src;store('nh-kimg',KIMG)}titleScreen()}));
@@ -141,5 +142,5 @@ R("  <p><b>Même case :</b> un bisou 😘, et chacun gagne 2 macarons.</p>",
 R("async function finale(){\n  S.phase='end';unstore('nh-save');", "async function finale(){\n  S.phase='end';unstore('nh-save');\n  await coqProgramme();")
 R("<small>Partie en cours · tour ${saved.round}</small>", "<small>Partie en cours · ${Math.max(...(saved.players||[]).map(p=>+yearAt(p.pos)||2010))}</small>")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh8.html'), 'w', encoding='utf-8').write(S)
 print('patch8 ok')
