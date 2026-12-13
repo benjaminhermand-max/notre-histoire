@@ -1,0 +1,16 @@
+{
+  "name": "Notre Histoire",
+  "short_name": "Notre Histoire",
+  "description": "Anita & Benjamin, depuis 2010",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#0e1a12",
+  "icons": [
+    {"src": "icones/icon192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icones/icon512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icones/icon1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"}
+  ]
+}
