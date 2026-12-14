@@ -154,6 +154,90 @@ R("['mariagefr','fa3',[[1700,930],[1880,880]],['recharge','coquin']],", "['maria
 R("{i:'☕',t:'Petit café serré',x:'Ton pouvoir se recharge. S\\'il était encore disponible, +3 macarons.',f:async p=>{if(p.powerUsed){p.powerUsed=false;renderHUD();toast(`🔋 Pouvoir ${deN(esc(p.nick))} rechargé`,p.color)}else gain(p,3)}},",
   "{i:'☕',t:'Petit café serré',x:'Un petit café serré pour repartir du bon pied : +3 macarons.',f:async p=>{gain(p,3)}},")
 
+# ======================================================================
+# Un jeu fixe et cohérent pour chaque grande étape, avec 5 jeux habillés pour l'occasion
+# ======================================================================
+import re as _re
+def FN(name):
+    i = S.index('async function ' + name + '(')
+    m = _re.compile(r'\n(?:async function |function |const |let )').search(S, i + 10)
+    return i, m.start() + 1
+def COPY(src, new, reps):
+    a, b = FN(src)
+    code = S[a:b]
+    for old, nw in reps:
+        if code.count(old) != 1: sys.exit(f'COPY {src}->{new}: {code.count(old)} occurrence(s) pour {old[:70]!r}')
+        code = code.replace(old, nw)
+    return code
+bague = COPY('mgReflexe', 'mgBague', [
+    ("async function mgReflexe(players,{duel}={}){", "async function mgBague(players,{duel}={}){"),
+    ("mgOpen('Coup de foudre','💘')", "mgOpen('Le jeu de la bague','💍')"),
+    ("Buzzez dès que le cœur s'allume, pas avant.`", "Les mains au-dessus de la jarre de lait et de pétales : buzzez dès que la bague apparaît, pas avant.`"),
+    (":'Gardez le doigt au-dessus de votre zone. Buzzez dès que le cœur s\\'allume, pas avant.');", ":'Gardez le doigt au-dessus de votre zone. Buzzez dès que la bague apparaît, pas avant.');"),
+    ("`Manche ${r+1} / 3`,'Gardez le doigt au-dessus de votre zone. Buzzez dès que le cœur s\\'allume, pas avant.')", "`Manche ${r+1} / 3`,'Gardez le doigt au-dessus de votre zone. Buzzez dès que la bague apparaît, pas avant.')"),
+    ('<div class="rheart" id="light">🤍</div>', '<div class="rheart bague" id="light">${POT_SVG}</div>'),
+    ("Attendez que le cœur s'allume…", "La bague est quelque part au fond de la jarre…"),
+    ("light.textContent='❤️'", "light.textContent='💍'"),
+    ("est le plus rapide !", "attrape la bague !"),
+])
+couette = COPY('mgCorde', 'mgCouette', [
+    ("async function mgCorde(players){", "async function mgCouette(players){"),
+    ("mgOpen('Tir à la corde','🪢')", "mgOpen('La couette','🛏️')"),
+    ("Tapotez votre zone le plus vite possible pour tirer la corde de votre côté.", "Première nuit dans votre appartement : tapotez votre zone le plus vite possible pour tirer la couette de votre côté !"),
+    ('<div class="rope">', '<div class="rope couette">'),
+    ('<div class="rk" id="rk">🚩</div>', '<div class="rk" id="rk">💤</div>'),
+    ("rc.innerHTML=`<span style=\"color:${w.color}\">${esc(w.nick)}</span> gagne !`", "rc.innerHTML=`<span style=\"display:block;font-size:.5em;line-height:1.15\"><span style=\"color:${w.color}\">${esc(w.nick)}</span> garde la couette !</span>`"),
+])
+biberon = COPY('mgShifumi', 'mgBiberon', [
+    ("async function mgShifumi(players,{duel}={}){", "async function mgBiberon(players,{duel}={}){"),
+    ("mgOpen('Shi-fu-mi','✊',true)", "mgOpen('Qui se lève pour le biberon ?','🍼',true)"),
+    ("'Préparez vos mains. Au « Shi-Fu-Mi ! », jouez tous en même temps, puis touchez le signe que vous avez fait.'", "'Il est 3 h du matin et Luna pleure… Au « Shi-Fu-Mi ! », jouez en même temps, puis touchez le signe que vous avez fait. Le perdant se lève pour le biberon !'"),
+    ("const over=Math.max(...players.map(p=>sc[p.id]))>=target;", "const over=Math.max(...players.map(p=>sc[p.id]))>=target;\n    if(over){const lo=players.find(p=>sc[p.id]<target);if(lo)msg+=`<br>🍼 <b style=\"color:${lo.color}\">${esc(lo.nick)}</b> se lève pour le biberon !`}"),
+])
+propice = COPY('mgChrono', 'mgPropice', [
+    ("async function mgChrono(players){", "async function mgPropice(players){"),
+    ("mgOpen('Le chrono aveugle','⏱️')", "mgOpen('Le moment propice','🕰️')"),
+    ("'Le chrono démarre puis disparaît au bout de 3 secondes. Buzzez quand vous pensez que le temps est écoulé. Le plus proche marque le plus de points.'", "'La cérémonie commence à l\\'heure propice : à vous de la trouver ! Le chrono démarre puis disparaît au bout de 3 secondes. Buzzez pile au bon moment. Le plus proche marque le plus de points.'"),
+])
+pminde = COPY('mgPlusMoins', 'mgPlusMoinsInde', [
+    ("async function mgPlusMoins(players,{duel}={}){", "async function mgPlusMoinsInde(players,{duel}={}){"),
+    ("mgOpen('Plus ou moins','🔢',true)", "mgOpen('Plus ou moins · spécial Inde','🇮🇳',true)"),
+    ("await ready(stage,`${nq} manches`,", "await ready(stage,`${nq} manches · spécial Inde`,"),
+    ("nextNum()", "nextNumIn()"),
+])
+a, b = FN('mgChrono')
+S = S[:b] + bague + couette + biberon + propice + pminde + r"""const POT_SVG='<svg width="1em" height="1em" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="potg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#e9a83a"/><stop offset="1" stop-color="#9a5a14"/></linearGradient></defs><ellipse cx="50" cy="92" rx="26" ry="4" fill="rgba(0,0,0,.35)"/><path d="M33 34 Q16 44 16 62 Q16 88 50 90 Q84 88 84 62 Q84 44 67 34 Z" fill="url(#potg)" stroke="#6b3a0e" stroke-width="2.5"/><path d="M20 60 Q50 70 80 60" fill="none" stroke="#a8631a" stroke-width="3"/><path d="M22 70 Q50 80 78 70" fill="none" stroke="#c98a2c" stroke-width="2"/><ellipse cx="32" cy="56" rx="5" ry="11" fill="#fff" opacity=".35" transform="rotate(18 32 56)"/><rect x="34" y="26" width="32" height="10" rx="4" fill="url(#potg)" stroke="#6b3a0e" stroke-width="2.5"/><ellipse cx="50" cy="25" rx="25" ry="7" fill="#f3c25e" stroke="#6b3a0e" stroke-width="2.5"/><ellipse cx="50" cy="25" rx="20" ry="4.6" fill="#fffaf0"/><ellipse cx="42" cy="24.5" rx="4" ry="1.8" fill="#e53950" transform="rotate(-20 42 24.5)"/><ellipse cx="55" cy="23.6" rx="3.6" ry="1.6" fill="#ff8fb1" transform="rotate(25 55 23.6)"/><ellipse cx="60" cy="26" rx="3.2" ry="1.5" fill="#e53950" transform="rotate(-8 60 26)"/><circle cx="48" cy="26.6" r="2" fill="#ffb020"/></svg>';
+const NUMQ_IN=[
+  ['Combien de kilomètres à vol d\'oiseau entre Paris et New Delhi ?',6590,'km',.05],
+  ['Combien de kilomètres à vol d\'oiseau entre New Delhi et Chennai ?',1760,'km',.05],
+  ['En quelle année l\'Inde est-elle devenue indépendante ?',1947,'',0],
+  ['Combien d\'États compte l\'Inde ?',28,'États',0],
+  ['Combien de langues sont inscrites dans la Constitution indienne ?',22,'langues',0],
+  ['Combien de rayons compte la roue bleue au centre du drapeau indien ?',24,'rayons',0],
+  ['Combien mesure le Taj Mahal, en hauteur ?',73,'mètres',.05],
+  ['Combien de kilomètres mesure le Gange ?',2525,'km',.05],
+  ['Combien d\'habitants compte l\'Inde, en millions ?',1460,'millions',.05],
+  ['En quelle année vous êtes-vous mariés en Inde ?',2018,'',0],
+];
+let numDeckIn=[];function nextNumIn(){if(!numDeckIn.length)numDeckIn=shuffle(NUMQ_IN);return numDeckIn.pop()}
+""" + S[b:]
+# Les 5 jeux habillés : réservés aux étapes (pas dans les Mini-jeux), mais lançables depuis le panneau du testeur
+lines = S.split('\n')
+idx = [i for i, l in enumerate(lines) if l.startswith("for(const k of Object.keys(MG))if(![") and 'delete MG[k]' in l]
+if len(idx) != 1: sys.exit('ligne de tri des mini-jeux introuvable')
+lines.insert(idx[0] + 1, r"""Object.assign(MG,{bague:{n:'Le jeu de la bague',i:'💍',etape:1,d:'Comme au mariage : une jarre de lait et de pétales, une bague cachée au fond. Buzzez dès que la bague apparaît, pas avant. Faux départ : bloqué pour la manche. 3 manches.'},couette:{n:'La couette',i:'🛏️',etape:1,duelOnly:1,d:'Première nuit dans votre appartement : chacun tire la couette de son côté. Tapotez votre zone le plus vite possible !'},biberon:{n:'Qui se lève pour le biberon ?',i:'🍼',etape:1,d:'Shi-fu-mi au milieu de la nuit : le premier à 2 points reste au lit, l\'autre se lève pour le biberon !'},propice:{n:'Le moment propice',i:'🕰️',etape:1,d:'La cérémonie commence à l\'heure propice. 3 manches : 7, 10 et 13 secondes, dans le désordre. Buzzez pile au bon moment, sans voir le chrono.'},pminde:{n:'Plus ou moins · spécial Inde',i:'🇮🇳',etape:1,d:'4 manches, une question chiffrée sur l\'Inde et vos voyages. Chacun son tour, tapez un nombre : la tablette répond « plus » ou « moins ».'}});
+const ETAPE_GAME={rencontre:'reflexe',motte:'gobelets',verdun:'memory',mariageinde:'bague',mariagefr:'blind',inde2020:'pminde',cles:'couette',luna:'biberon',mottai:'propice'};
+function etapeGame(k){let g=ETAPE_GAME[k];if(!g||!MG[g]||!RUN[g]||(MG[g].need&&!MG[g].need()))g='reflexe';return g}""")
+S = '\n'.join(lines)
+lines = S.split('\n')
+idx = [i for i, l in enumerate(lines) if l.startswith("const RUN={")]
+if len(idx) != 1: sys.exit('RUN introuvable')
+lines.insert(idx[0] + 1, "Object.assign(RUN,{bague:mgBague,couette:mgCouette,biberon:mgBiberon,propice:mgPropice,pminde:mgPlusMoinsInde});")
+S = '\n'.join(lines)
+R("const game=(S.forced&&MG[S.forced]&&duelPool().includes(S.forced))?S.forced:pick(duelPool()),m=MG[game],boost=!!S.bizuDouble;S.forced=null;S.bizuDouble=false;",
+  "const game=etapeGame(k),m=MG[game],boost=false;S.forced=null;S.bizuDouble=false;")
+R("const ks=Object.keys(MG).filter(k=>(!MG[k].need||MG[k].need())&&!MG[k].irl&&!MG[k].sec);", "const ks=Object.keys(MG).filter(k=>(!MG[k].need||MG[k].need())&&!MG[k].irl&&!MG[k].sec&&!MG[k].etape);")
+
 # Blind test : 10 chansons par partie (5 françaises, 5 internationales), en duel d'étape comme en jeu libre
 R("const n=duel?4:6;DZF=0;", "const n=10;DZF=0;")
 R("en français et en anglais (6 extraits, 4 en duel).", "en français et en anglais : 10 chansons par partie.")
@@ -163,6 +247,11 @@ R("</style>", """.dvhb{display:flex;gap:8px;align-items:center}
 .mpimg.fit{background-color:#fff8ec;background-origin:content-box;padding:10px}
 .mpcap{font-family:var(--display);font-size:clamp(17px,2.6vh,22px);color:#ffd23f;margin:0}
 .svnote{margin:6px 0 0;font-weight:700;color:#ffb3c9}
+.rope.couette{flex-shrink:0;height:62px;border-radius:22px;background:repeating-linear-gradient(45deg,#ffe3ee 0 16px,#ffd0e1 16px 32px);border:3px solid #fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.06),0 8px 18px rgba(0,0,0,.3)}
+.rope.couette .rl,.rope.couette .rr{top:-8px;height:78px}
+.rope.couette .rk{top:-2px;font-size:46px}
+.rheart.bague{filter:drop-shadow(0 0 18px rgba(255,236,200,.35))}
+.rheart.bague.on{filter:drop-shadow(0 0 26px #ffd23f) drop-shadow(0 0 50px rgba(255,210,63,.7))}
 .card:has(.svpick) .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .card:has(.svpick) .choices .ghost{grid-column:1/-1}
 .btn.souvb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;font-size:13px;line-height:1.15}
