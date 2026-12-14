@@ -111,6 +111,31 @@ R("let KIMG=load('nh-kimg')||{};", "let KIMG=load('nh-kimg')||{};\ntry{if(!load(
 # Et la 1re carte du soir a encore changé : même nettoyage
 # Puis la 8e carte du soir a changé aussi : même nettoyage, et elle compte comme jamais tirée
 
+# ======================================================================
+# Le comptoir (2e boutique) : racheter un souvenir qui manque, 10 macarons. L'autre le garde aussi.
+# ======================================================================
+R("async function shop(p,key,passing){", r"""const SOUV_PRICE=10;
+function souvMissing(p){return SCENE_ORDER.filter(k=>!p.souvenirs.includes(k)&&S.players.some(o=>o.id!==p.id&&o.souvenirs.includes(k)))}
+async function souvBuy(p){
+  const miss=souvMissing(p);
+  const k=await ask({icon:'📸',title:'Racheter un souvenir',color:'#ff8fb1',
+    body:`<p class="svpick">${esc(p.nick)}, choisis le souvenir qui te manque : ${SOUV_PRICE} ${DUCK} chacun. Il rejoint ton album, et l'autre le garde aussi.</p>`,
+    choices:[...miss.map(k=>({label:`<img src="${BR_ART[k][0]}" alt=""><span>${esc(SC[k].name)} · ${SC[k].year}</span>`,value:k,cls:'souvb',disabled:p.ducks<SOUV_PRICE})),{label:'Retour',value:null,cls:'ghost'}]});
+  if(!k)return false;
+  p.ducks-=SOUV_PRICE;p.souvenirs.push(k);SFX.coin();renderHUD();
+  toast(`📸 ${esc(p.nick)} rachète le souvenir « ${esc(SC[k].name)} »`,p.color);
+  return true;
+}
+async function shop(p,key,passing){""")
+R("ch.push({label:passing?'Continuer sans acheter':'Ne rien acheter',value:null,cls:'ghost'});",
+  "if(key==='bar'){const m=souvMissing(p);ch.push({label:m.length?`📸 Racheter un souvenir · ${SOUV_PRICE} ${DUCK}`:'📸 Aucun souvenir ne te manque',value:'souv',disabled:!m.length||p.ducks<SOUV_PRICE})}\n  ch.push({label:passing?'Continuer sans acheter':'Ne rien acheter',value:null,cls:'ghost'});")
+R("Un achat par passage, 3 objets maximum dans le sac.</p><div class=\"itemlist\">${s.items.map(k=>`<div class=\"irow\">${itemIcon(k,64)}<div><b>${ITEMS[k].n}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>`,choices:ch});",
+  "Un achat par passage, 3 objets maximum dans le sac.</p><div class=\"itemlist\">${s.items.map(k=>`<div class=\"irow\">${itemIcon(k,64)}<div><b>${ITEMS[k].n}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>${key==='bar'?`<p class=\"svnote\">📸 Ici, tu peux aussi racheter un souvenir qui te manque : ${SOUV_PRICE} ${DUCK}.</p>`:''}`,choices:ch});")
+R("  if(!k)return;\n  p.ducks-=ITEMS[k].c;", "  if(!k)return;\n  if(k==='souv'){if(!(await souvBuy(p)))return shop(p,key,passing);return}\n  p.ducks-=ITEMS[k].c;")
+R("bar:{n:'Le comptoir',i:'☕',f:'#b23ad6',items:['bouchon','vol'],d:'Ici, on achète de quoi embêter l\\'autre.'},",
+  "bar:{n:'Le comptoir',i:'☕',f:'#b23ad6',items:['bouchon','vol'],d:'De quoi embêter l\\'autre… ou racheter un souvenir qui te manque (10 macarons).'},")
+R("le comptoir (embouteillage, petit larcin)", "le comptoir (embouteillage, petit larcin, souvenir manquant à 10 macarons)")
+
 # Blind test : 10 chansons par partie (5 françaises, 5 internationales), en duel d'étape comme en jeu libre
 R("const n=duel?4:6;DZF=0;", "const n=10;DZF=0;")
 R("en français et en anglais (6 extraits, 4 en duel).", "en français et en anglais : 10 chansons par partie.")
@@ -119,6 +144,11 @@ R("</style>", """.dvhb{display:flex;gap:8px;align-items:center}
 .mpimg{width:100%;height:min(46vh,300px);margin:2px 0 4px;border-radius:16px;border:4px solid var(--mc,#ffd23f);background:#0b0f22 var(--im) center/contain no-repeat;box-shadow:0 10px 24px rgba(0,0,0,.4);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .mpimg.fit{background-color:#fff8ec;background-origin:content-box;padding:10px}
 .mpcap{font-family:var(--display);font-size:clamp(17px,2.6vh,22px);color:#ffd23f;margin:0}
+.svnote{margin:6px 0 0;font-weight:700;color:#ffb3c9}
+.card:has(.svpick) .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card:has(.svpick) .choices .ghost{grid-column:1/-1}
+.btn.souvb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;font-size:13px;line-height:1.15}
+.btn.souvb img{height:min(15vh,96px);width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 /* Accueil « L'amour à travers le temps ». Police du titre : Dancing Script, SIL Open Font License 1.1, (c) 2016 The Dancing Script Project Authors */
 @font-face{font-family:'Dancing Script';font-weight:700;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,<<ASSET:dancing-script-700.woff2>>) format('woff2')}
 .hm{backdrop-filter:none;-webkit-backdrop-filter:none;background:#1d2250 url(data:image/webp;base64,<<ASSET:accueil_fond.webp>>) center bottom/cover no-repeat}
