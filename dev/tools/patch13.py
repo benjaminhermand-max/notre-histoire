@@ -203,5 +203,5 @@ R("</style>", r"""/* v1.1 : accueil, Memory, blind test, album */
 @keyframes albup{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-120vh) rotate(40deg)}}
 </style>""")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh13.html'), 'w', encoding='utf-8').write(S)
 print('patch13 ok')
