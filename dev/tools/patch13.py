@@ -99,7 +99,18 @@ S = S[:i] + r"""const NUMQ=[
   ['Combien d\'étoiles au maximum dans le guide Michelin ?',3,'étoiles',0],
 ];
 """ + S[j:]
-LINE("  plusmoins:{", r"""  plusmoins:{n:'Plus ou moins',i:'🔢',d:'Une question chiffrée : votre histoire, la Savoie, la France ou l\'Inde. Chacun son tour, tapez un nombre : la tablette répond « plus » ou « moins ».'},""")
+LINE("  plusmoins:{", r"""  plusmoins:{n:'Plus ou moins',i:'🔢',d:'4 manches, une question chiffrée par manche : votre histoire, la Savoie, la France ou l\'Inde. Chacun son tour, tapez un nombre : la tablette répond « plus » ou « moins ».'},""")
+# Pavé numérique à droite de la question : tout tient sur la tablette à l'horizontale, même avec une question longue
+R("stage.innerHTML=`${head}<div class=\"turnchip\" style=\"--pc:${p.color}\">${avatarHTML(p,36)} À ${esc(p.nick)}</div><div class=\"kpd\" id=\"kpd\">&nbsp;</div><div class=\"kp\">",
+  "stage.innerHTML=`<div class=\"kpwrap\"><div class=\"kpl\">${head}<div class=\"turnchip\" style=\"--pc:${p.color}\">${avatarHTML(p,36)} À ${esc(p.nick)}</div><div class=\"kpd\" id=\"kpd\">&nbsp;</div></div><div class=\"kp\">")
+R("data-k=\"${k}\">${k}</button>`).join('')}</div>`;", "data-k=\"${k}\">${k}</button>`).join('')}</div></div>`;")
+# 4 manches, en duel d'étape comme en jeu libre, avec le score après chaque manche
+R("const sc=zero(players),base=[...players].sort((a,b)=>a.seat-b.seat),nq=duel?1:2;", "const sc=zero(players),base=[...players].sort((a,b)=>a.seat-b.seat),nq=4;")
+R("await ready(stage,`${nq} question${nq>1?'s':''} chiffrée${nq>1?'s':''}`,'Chacun son tour, tape un nombre. La tablette répond « plus » ou « moins ». Le premier qui trouve gagne la question.');",
+  "await ready(stage,`${nq} manches`,'Une question chiffrée par manche. Chacun son tour, tape un nombre : la tablette répond « plus » ou « moins ». Le premier qui trouve gagne la manche ; si personne ne trouve, c\\'est le plus proche.');")
+R("<div class=\"qnum\">Question ${q+1} / ${nq} · essai ${t+1} / ${MAXT}</div>", "<div class=\"qnum\">Manche ${q+1} / ${nq} · essai ${t+1} / ${MAXT}</div>")
+R("était le plus proche.'}</div><button class=\"btn primary\" id=\"pmn\">${q<nq-1?'Question suivante ➜':'Voir les résultats'}</button>",
+  "était le plus proche.'}</div><div class=\"hint\" style=\"font-size:18px\">${players.map(p=>`<b style=\"color:${p.color}\">${esc(p.nick)}</b> ${sc[p.id]}`).join(' · ')}</div><button class=\"btn primary\" id=\"pmn\">${q<nq-1?'Manche suivante ➜':'Voir les résultats'}</button>")
 
 # ======================================================================
 # 4. Les trois jeux rejoignent les jeux libres et les défis d'étape
@@ -186,6 +197,9 @@ R("</style>", r"""/* v1.1 : accueil, Memory, blind test, album */
 #album #albok{position:relative;opacity:0;animation:albfade .5s 3.9s forwards}
 @keyframes albfade{to{opacity:1}}
 #album .albh{position:absolute;bottom:-40px;font-style:normal;opacity:.55;animation:albup linear infinite;pointer-events:none}
+.kpwrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px clamp(24px,5vw,64px);width:100%}
+.kpl{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1 1 360px;max-width:580px;text-align:center}
+.kpl .q{font-size:clamp(20px,2.4vw,28px)}
 @keyframes albup{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-120vh) rotate(40deg)}}
 </style>""")
 

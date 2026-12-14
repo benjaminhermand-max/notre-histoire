@@ -6,8 +6,8 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(BASE, 'src_img', 'decors')
 NAMES = ['lycee', 'hotel', 'motte', 'fournil', 'verdun', 'mandap', 'mairie', 'maisoninde',
          'cles', 'maternite', 'moutiers', 'temple', 'hopital', 'avion', 'arche']
-# grands trous blancs à rendre transparents (le fond vu entre les piliers du mandap)
-PUNCH = {'mandap'}
+# trous blancs à rendre transparents (le fond vu entre les piliers du mandap) : seuil de blanc, aire minimale
+PUNCH = {'mandap': (240, 0.0002)}
 
 def cut(name, maxside=440, border=22, dark=170):
     im = np.array(Image.open(os.path.join(SRC, name + '.png')).convert('RGB'))
@@ -26,11 +26,12 @@ def cut(name, maxside=440, border=22, dark=170):
             keep[lab == i] = 1
     hole = np.zeros_like(keep)
     if name in PUNCH:
-        white = ((im.min(axis=2) >= 248) & (keep > 0)).astype(np.uint8)
-        white = cv2.morphologyEx(white, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+        thr, frac = PUNCH[name]
+        white = ((im.min(axis=2) >= thr) & (keep > 0)).astype(np.uint8)
+        white = cv2.morphologyEx(white, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
         n2, lab2, st2, _ = cv2.connectedComponentsWithStats(white, connectivity=4)
         for i in range(1, n2):
-            if st2[i, cv2.CC_STAT_AREA] > 0.003 * h * w:
+            if st2[i, cv2.CC_STAT_AREA] > frac * h * w:
                 hole[lab2 == i] = 1
         hole = cv2.erode(hole, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * border + 1, 2 * border + 1))
