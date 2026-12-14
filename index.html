@@ -2476,7 +2476,7 @@ function memCap(n){
   const t=n.slice(0,1),k=n.slice(2),cap=e=>SC[e]?`${SC[e].name} · ${SC[e].year}`:(SOUV[e]?SOUV[e].label:'');
   if(t==='d')return cap(MEM_DECO[k]||'');
   if(t==='o')return MEM_OUT[k]||'';
-  if(t==='x')return {luna_bebe:'Luna bébé · 2022',luna_mottai:'Luna, cérémonie mottai · 2023',luna_today:'Luna aujourd\'hui'}[k]||'';
+  if(t==='x')return {benita_nuage:'Benita, votre petit garçon · 2021',luna_bebe:'Luna bébé · 2022',luna_mottai:'Luna, cérémonie mottai · 2023',luna_today:'Luna aujourd\'hui'}[k]||'';
   if(t==='m')return 'Une de vos photos 📷';
   return '';
 }
@@ -2488,7 +2488,7 @@ async function memShow(c,p){
 function memPool(){
   const out=[],seen=new Set(),add=(n,src)=>{if(src&&!seen.has(n)){seen.add(n);out.push({n,src,fit:1})}};
   Object.entries(DECO_ART).forEach(([k,v])=>{if(k!=='avion')add('d:'+k,v[0])});
-  ['luna_bebe','luna_mottai','luna_today'].forEach(k=>add('x:'+k,XART[k]));
+  ['benita_nuage','luna_bebe','luna_mottai','luna_today'].forEach(k=>add('x:'+k,XART[k]));
   Object.entries(OART).forEach(([k,v])=>add('o:'+k,v&&v.full));
   return out;
 }

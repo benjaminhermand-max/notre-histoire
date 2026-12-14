@@ -47,15 +47,13 @@ R("on('devTg',()=>{DEV.on=!DEV.on;store('nh-dev',DEV.on);", "on('devTg',()=>{DEV
 # ======================================================================
 R("const NP=duel?10:15;", "const NP=duel?12:17;")
 R("grid-template-columns:repeat(${cards.length<=20?5:6},1fr)", "grid-template-columns:repeat(${cards.length<=24?6:7},1fr)")
-# Benita garde son étape à lui, sans duel : on ne le met pas en jeu dans une paire qui rapporte un point
-R("['benita_nuage','luna_bebe','luna_mottai','luna_today'].forEach(k=>add('x:'+k,XART[k]));", "['luna_bebe','luna_mottai','luna_today'].forEach(k=>add('x:'+k,XART[k]));")
 R("function memPool(){", r"""const MEM_DECO={lycee:'rencontre',hotel:'hotel',motte:'motte',fournil:'fournil',verdun:'verdun',mandap:'mariageinde',mairie:'mariagefr',maisoninde:'inde2020',cles:'cles',maternite:'luna',moutiers:'prof',temple:'mottai',hopital:'hopital',arche:'fin'};
 const MEM_OUT={a_lycee:'Anita au lycée · 2010',b_lycee:'Benjamin au lycée · 2010',a_patiss:'Anita pâtissière',b_hotel:'Benjamin serveur à l\'hôtel · 2011',a_fournil:'Anita au fournil de Baptiste · 2012',a_sari:'Anita, mariage en Inde · 2018',b_sherwani:'Benjamin, mariage en Inde · 2018',a_mariee:'Anita, mariage en France · 2018',b_costume:'Benjamin, mariage en France · 2018',a_voyage:'Anita en voyage en Inde · 2020',b_voyage:'Benjamin en voyage en Inde · 2020',a_cles:'Anita, les clés · 2020',b_cles:'Benjamin, les clés · 2020',a_maman:'Anita, l\'arrivée de Luna · 2022',b_papa:'Benjamin, l\'arrivée de Luna · 2022',a_mottai:'Anita, cérémonie mottai · 2023',b_kurta:'Benjamin, cérémonie mottai · 2023',a_puer:'Anita, auxiliaire de puériculture · 2024',b_prof:'Benjamin prof à Moûtiers · 2022',b_concours:'Benjamin, le concours · 2025'};
 function memCap(n){
   const t=n.slice(0,1),k=n.slice(2),cap=e=>SC[e]?`${SC[e].name} · ${SC[e].year}`:(SOUV[e]?SOUV[e].label:'');
   if(t==='d')return cap(MEM_DECO[k]||'');
   if(t==='o')return MEM_OUT[k]||'';
-  if(t==='x')return {luna_bebe:'Luna bébé · 2022',luna_mottai:'Luna, cérémonie mottai · 2023',luna_today:'Luna aujourd\'hui'}[k]||'';
+  if(t==='x')return {benita_nuage:'Benita, votre petit garçon · 2021',luna_bebe:'Luna bébé · 2022',luna_mottai:'Luna, cérémonie mottai · 2023',luna_today:'Luna aujourd\'hui'}[k]||'';
   if(t==='m')return 'Une de vos photos 📷';
   return '';
 }
