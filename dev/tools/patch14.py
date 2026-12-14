@@ -79,11 +79,11 @@ def LINE(prefix, new):
     if len(idx) != 1: sys.exit(f'LINE: {len(idx)} ligne(s) pour {prefix!r}')
     lines[idx[0]] = new
     S = '\n'.join(lines)
-LINE("    const conf=Array.from({length:36},()=>`<i class=\"hmcf\"", r"""    const stars=Array.from({length:46},()=>`<i class="hmst" style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*55).toFixed(1)}%;animation-delay:${(-Math.random()*4).toFixed(2)}s;--s:${(1+Math.random()*2.2).toFixed(1)}px"></i>`).join('');
+LINE("    const conf=Array.from({length:36},()=>`<i class=\"hmcf\"", r"""    const stars=Array.from({length:24},()=>`<i class="hmst" style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*42).toFixed(1)}%;animation-delay:${(-Math.random()*4).toFixed(2)}s;--s:${(1+Math.random()*2.2).toFixed(1)}px"></i>`).join('');
     const hearts=Array.from({length:14},()=>`<i class="hmht" style="left:${(Math.random()*100).toFixed(1)}%;animation-delay:${(-Math.random()*16).toFixed(2)}s;animation-duration:${(12+Math.random()*8).toFixed(2)}s;font-size:${(12+Math.random()*14).toFixed(0)}px">${pick(['💗','💕','💖','🤍'])}</i>`).join('');
     const TLK=['rencontre','motte','verdun','mariageinde','mariagefr','inde2020','cles','benita','luna','mottai','fin'],TLA=[.2,.44,.68,.92,1.16,1.92,2.12,2.32,2.52,2.72,2.94],arcP='M 50 475 A 440 250 0 0 1 930 475';
     const tl=TLK.map((k,i)=>{const x=(490-440*Math.cos(TLA[i])).toFixed(1),y=480-250*Math.sin(TLA[i]);return `<g class="hmmd" style="animation-delay:${(.4+i*.18).toFixed(2)}s"><circle cx="${x}" cy="${y.toFixed(1)}" r="25" fill="rgba(255,220,180,.18)"/><image href="${ETAPE_MD[k]}" x="${(x-20).toFixed(1)}" y="${(y-20).toFixed(1)}" width="40" height="40"/><circle cx="${x}" cy="${y.toFixed(1)}" r="20.5" fill="none" stroke="#ffd9a0" stroke-width="2"/><text x="${x}" y="${(y+35).toFixed(1)}" text-anchor="middle" class="hmyr">${SC[k].year}</text></g>`}).join('');
-    const sky=`${stars}<i class="hmmoon"></i><i class="hmshoot"></i><svg class="hmmt" viewBox="0 0 980 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92 L60 58 L105 78 L170 26 L230 70 L290 44 L350 84 L420 52 L485 88 L560 40 L630 80 L700 34 L770 76 L840 48 L905 82 L980 56 L980 180 L0 180Z" fill="#3a1d55" opacity=".88"/><path d="M170 26 L188 40 L176 38 L170 46 L162 38 L152 40Z M560 40 L576 52 L566 51 L560 58 L553 51 L544 52Z M700 34 L716 47 L706 45 L700 53 L693 45 L684 47Z" fill="#f3e6ff" opacity=".55"/><path d="M0 128 L80 96 L150 118 L235 84 L320 120 L400 98 L480 126 L570 92 L650 122 L740 90 L820 118 L900 96 L980 120 L980 180 L0 180Z" fill="#22113a"/></svg><svg class="hmtl" viewBox="0 0 980 612" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="hmglow" d="${arcP}"/><path class="hmthread" d="${arcP}"/><circle r="4.5" fill="#fff3d6" class="hmspark"><animateMotion dur="14s" repeatCount="indefinite" path="${arcP}"/></circle>${tl}</svg>${hearts}`;""")
+    const sky=`${stars}<i class="hmshoot"></i><svg class="hmtl" viewBox="0 0 980 612" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="hmglow" d="${arcP}"/><path class="hmthread" d="${arcP}"/><circle r="4.5" fill="#fff3d6" class="hmspark"><animateMotion dur="14s" repeatCount="indefinite" path="${arcP}"/></circle>${tl}</svg>${hearts}`;""")
 LINE("      ${[['#ff4fd8',8,-30,0],['#ffd23f',28,-12,-1.5],['#7fe8ff',62,12,-3],['#ffd23f',84,28,-4.5]].map(([c,l,r,d])=>", "      ${sky}")
 R("<div class=\"hmtitle\">NOTRE HISTOIRE</div>", "<div class=\"hmtitle\">Notre Histoire</div>")
 R("const v=await ask({icon:'⛺',title:'Pause',", "const v=await ask({icon:'💞',title:'Pause',")
@@ -98,7 +98,7 @@ R("</style>", """.dvhb{display:flex;gap:8px;align-items:center}
 .mpcap{font-family:var(--display);font-size:clamp(17px,2.6vh,22px);color:#ffd23f;margin:0}
 /* Accueil « L'amour à travers le temps ». Police du titre : Dancing Script, SIL Open Font License 1.1, (c) 2016 The Dancing Script Project Authors */
 @font-face{font-family:'Dancing Script';font-weight:700;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,<<ASSET:dancing-script-700.woff2>>) format('woff2')}
-.hm{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(180deg,#120a2c 0%,#2a1652 28%,#5c2a6b 52%,#a8467a 72%,#e67f7c 86%,#f6b384 100%)}
+.hm{backdrop-filter:none;-webkit-backdrop-filter:none;background:#1d2250 url(data:image/webp;base64,<<ASSET:accueil_fond.webp>>) center bottom/cover no-repeat}
 .hmtop img{filter:drop-shadow(0 0 14px #ff7aa8);animation:hmglow2 3s ease-in-out infinite}
 @keyframes hmglow2{50%{filter:drop-shadow(0 0 26px #ff7aa8)}}
 .hmtitle{font-family:'Dancing Script','Brush Script MT',cursive;font-weight:700;font-size:clamp(56px,9.4vw,100px);line-height:.92;margin-top:-4px;letter-spacing:0;color:#fff0f5;text-shadow:0 3px 0 #d9567f,0 6px 14px rgba(70,10,40,.55),0 0 26px rgba(255,120,170,.8),0 0 60px rgba(255,90,150,.45)}
@@ -110,10 +110,8 @@ R("</style>", """.dvhb{display:flex;gap:8px;align-items:center}
 @keyframes hmplove{0%,100%{box-shadow:0 10px 0 #7d0f3d,0 0 0 12px rgba(255,150,190,.22),0 0 46px rgba(255,105,150,.55)}50%{box-shadow:0 10px 0 #7d0f3d,0 0 0 22px rgba(255,150,190,.12),0 0 80px rgba(255,105,150,.8)}}
 .hmst{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;opacity:.3;animation:hmtw 3.4s ease-in-out infinite;pointer-events:none}
 @keyframes hmtw{50%{opacity:1}}
-.hmmoon{position:absolute;top:max(4vh,16px);left:5vw;width:clamp(34px,7vh,50px);aspect-ratio:1;border-radius:50%;box-shadow:inset -11px 5px 0 0 #fff1cf;filter:drop-shadow(0 0 14px rgba(255,236,190,.75));transform:rotate(-18deg);pointer-events:none}
 .hmshoot{position:absolute;top:9%;left:-12%;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;animation:hmshoot 11s ease-in 2.5s infinite;pointer-events:none}
 @keyframes hmshoot{0%{opacity:0;transform:translate(0,0) rotate(16deg)}2%{opacity:1}10%{opacity:0;transform:translate(78vw,22vw) rotate(16deg)}100%{opacity:0;transform:translate(78vw,22vw) rotate(16deg)}}
-.hmmt{position:absolute;left:0;right:0;bottom:0;width:100%;height:30vh;pointer-events:none}
 .hmtl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hmtl .hmglow{fill:none;stroke:rgba(255,214,150,.28);stroke-width:9;filter:blur(3px)}
 .hmtl .hmthread{fill:none;stroke:#ffd9a0;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1 9;animation:hmflow 2.4s linear infinite}
