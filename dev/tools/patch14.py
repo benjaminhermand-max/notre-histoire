@@ -88,6 +88,27 @@ LINE("      ${[['#ff4fd8',8,-30,0],['#ffd23f',28,-12,-1.5],['#7fe8ff',62,12,-3],
 R("<div class=\"hmtitle\">NOTRE HISTOIRE</div>", "<div class=\"hmtitle\">Notre Histoire</div>")
 R("const v=await ask({icon:'⛺',title:'Pause',", "const v=await ask({icon:'💞',title:'Pause',")
 
+# ======================================================================
+# Mode à deux : tirage vraiment mélangé, qui se souvient des cartes sorties aux parties précédentes
+# (d'abord celles jamais tirées, puis les plus anciennes), pour les cartes du soir comme pour les défis
+# ======================================================================
+R("async function coqDefi(p,force,duo){", r"""const crand=n=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return rnd(n)}};
+function coqPick(tag,left,N){
+  const key='nh-seen-'+tag,seen=(load(key)||[]).filter(i=>i<N);
+  const fresh=left.filter(i=>!seen.includes(i));
+  let pool=fresh.length?fresh:left.filter(i=>seen.indexOf(i)<Math.ceil(seen.length/2));
+  if(!pool.length)pool=left;
+  const i=pool[crand(pool.length)];
+  store(key,[...seen.filter(x=>x!==i),i].slice(-N));
+  return i;
+}
+async function coqDefi(p,force,duo){""")
+R("if(left.length){const i=pick(left);S.coq.used.push('k'+i);card={...COQ.d.k[i],i};kama=true}",
+  "if(left.length){const i=coqPick('k',left,COQ.d.k.length);S.coq.used.push('k'+i);card={...COQ.d.k[i],i};kama=true}")
+R("const i=pick(left);S.coq.used.push(lv+'-'+i);card=L[i]", "const i=coqPick('l'+lv,left,L.length);S.coq.used.push(lv+'-'+i);card=L[i]")
+# Deux cartes du soir ont changé (1re et 5e) : leurs anciennes images, rangées par position, ne doivent pas passer sur les nouvelles
+R("let KIMG=load('nh-kimg')||{};", "let KIMG=load('nh-kimg')||{};\ntry{if(!load('nh-kimg-m1')){delete KIMG[0];delete KIMG[4];store('nh-kimg',KIMG);store('nh-kimg-m1',true)}}catch(e){}")
+
 # Blind test : 10 chansons par partie (5 françaises, 5 internationales), en duel d'étape comme en jeu libre
 R("const n=duel?4:6;DZF=0;", "const n=10;DZF=0;")
 R("en français et en anglais (6 extraits, 4 en duel).", "en français et en anglais : 10 chansons par partie.")
