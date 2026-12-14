@@ -120,5 +120,5 @@ R("</style>", """/* v1.5 : roue à deux */
 .cqfront.roueg .cqbadge{background:#e0144f}
 </style>""")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh15.html'), 'w', encoding='utf-8').write(S)
 print('patch15 ok')
