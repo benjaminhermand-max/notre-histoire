@@ -107,7 +107,8 @@ R("if(left.length){const i=pick(left);S.coq.used.push('k'+i);card={...COQ.d.k[i]
   "if(left.length){const i=coqPick('k',left,COQ.d.k.length);S.coq.used.push('k'+i);card={...COQ.d.k[i],i};kama=true}")
 R("const i=pick(left);S.coq.used.push(lv+'-'+i);card=L[i]", "const i=coqPick('l'+lv,left,L.length);S.coq.used.push(lv+'-'+i);card=L[i]")
 # Deux cartes du soir ont changé (1re et 5e) : leurs anciennes images, rangées par position, ne doivent pas passer sur les nouvelles
-R("let KIMG=load('nh-kimg')||{};", "let KIMG=load('nh-kimg')||{};\ntry{if(!load('nh-kimg-m1')){delete KIMG[0];delete KIMG[4];store('nh-kimg',KIMG);store('nh-kimg-m1',true)}}catch(e){}\ntry{if(!load('nh-kimg-m2')){delete KIMG[7];store('nh-kimg',KIMG);store('nh-seen-k',(load('nh-seen-k')||[]).filter(i=>i!==7));store('nh-kimg-m2',true)}}catch(e){}")
+R("let KIMG=load('nh-kimg')||{};", "let KIMG=load('nh-kimg')||{};\ntry{if(!load('nh-kimg-m1')){delete KIMG[0];delete KIMG[4];store('nh-kimg',KIMG);store('nh-kimg-m1',true)}}catch(e){}\ntry{if(!load('nh-kimg-m2')){delete KIMG[7];store('nh-kimg',KIMG);store('nh-seen-k',(load('nh-seen-k')||[]).filter(i=>i!==7));store('nh-kimg-m2',true)}}catch(e){}\ntry{if(!load('nh-kimg-m3')){delete KIMG[0];store('nh-kimg',KIMG);store('nh-seen-k',(load('nh-seen-k')||[]).filter(i=>i!==0));store('nh-kimg-m3',true)}}catch(e){}")
+# Et la 1re carte du soir a encore changé : même nettoyage
 # Puis la 8e carte du soir a changé aussi : même nettoyage, et elle compte comme jamais tirée
 
 # Blind test : 10 chansons par partie (5 françaises, 5 internationales), en duel d'étape comme en jeu libre
