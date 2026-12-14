@@ -112,9 +112,9 @@ R("let KIMG=load('nh-kimg')||{};", "let KIMG=load('nh-kimg')||{};\ntry{if(!load(
 # Puis la 8e carte du soir a changé aussi : même nettoyage, et elle compte comme jamais tirée
 
 # ======================================================================
-# Le comptoir (2e boutique) : racheter un souvenir qui manque, 10 macarons. L'autre le garde aussi.
+# Le comptoir et la boutique souvenirs : racheter un souvenir qui manque, 10 macarons. L'autre le garde aussi.
 # ======================================================================
-R("async function shop(p,key,passing){", r"""const SOUV_PRICE=10;
+R("async function shop(p,key,passing){", r"""const SOUV_PRICE=10,SOUV_SHOPS=['bar','merch'];
 function souvMissing(p){return SCENE_ORDER.filter(k=>!p.souvenirs.includes(k)&&S.players.some(o=>o.id!==p.id&&o.souvenirs.includes(k)))}
 async function souvBuy(p){
   const miss=souvMissing(p);
@@ -128,13 +128,15 @@ async function souvBuy(p){
 }
 async function shop(p,key,passing){""")
 R("ch.push({label:passing?'Continuer sans acheter':'Ne rien acheter',value:null,cls:'ghost'});",
-  "if(key==='bar'){const m=souvMissing(p);ch.push({label:m.length?`📸 Racheter un souvenir · ${SOUV_PRICE} ${DUCK}`:'📸 Aucun souvenir ne te manque',value:'souv',disabled:!m.length||p.ducks<SOUV_PRICE})}\n  ch.push({label:passing?'Continuer sans acheter':'Ne rien acheter',value:null,cls:'ghost'});")
+  "if(SOUV_SHOPS.includes(key)){const m=souvMissing(p);ch.push({label:m.length?`📸 Racheter un souvenir · ${SOUV_PRICE} ${DUCK}`:'📸 Aucun souvenir ne te manque',value:'souv',disabled:!m.length||p.ducks<SOUV_PRICE})}\n  ch.push({label:passing?'Continuer sans acheter':'Ne rien acheter',value:null,cls:'ghost'});")
 R("Un achat par passage, 3 objets maximum dans le sac.</p><div class=\"itemlist\">${s.items.map(k=>`<div class=\"irow\">${itemIcon(k,64)}<div><b>${ITEMS[k].n}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>`,choices:ch});",
-  "Un achat par passage, 3 objets maximum dans le sac.</p><div class=\"itemlist\">${s.items.map(k=>`<div class=\"irow\">${itemIcon(k,64)}<div><b>${ITEMS[k].n}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>${key==='bar'?`<p class=\"svnote\">📸 Ici, tu peux aussi racheter un souvenir qui te manque : ${SOUV_PRICE} ${DUCK}.</p>`:''}`,choices:ch});")
+  "Un achat par passage, 3 objets maximum dans le sac.</p><div class=\"itemlist\">${s.items.map(k=>`<div class=\"irow\">${itemIcon(k,64)}<div><b>${ITEMS[k].n}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>${SOUV_SHOPS.includes(key)?`<p class=\"svnote\">📸 Ici, tu peux aussi racheter un souvenir qui te manque : ${SOUV_PRICE} ${DUCK}.</p>`:''}`,choices:ch});")
 R("  if(!k)return;\n  p.ducks-=ITEMS[k].c;", "  if(!k)return;\n  if(k==='souv'){if(!(await souvBuy(p)))return shop(p,key,passing);return}\n  p.ducks-=ITEMS[k].c;")
 R("bar:{n:'Le comptoir',i:'☕',f:'#b23ad6',items:['bouchon','vol'],d:'Ici, on achète de quoi embêter l\\'autre.'},",
   "bar:{n:'Le comptoir',i:'☕',f:'#b23ad6',items:['bouchon','vol'],d:'De quoi embêter l\\'autre… ou racheter un souvenir qui te manque (10 macarons).'},")
-R("le comptoir (embouteillage, petit larcin)", "le comptoir (embouteillage, petit larcin, souvenir manquant à 10 macarons)")
+R("et la boutique souvenirs (porte-bonheur, navette). On achète en passant devant.", "et la boutique souvenirs (porte-bonheur, navette). Les deux dernières revendent aussi les souvenirs manquants (10 macarons).")
+R("merch:{n:'La boutique souvenirs',i:'🛍️',f:'#ff6a3d',items:['vip','navette'],d:'Porte-bonheur et ticket de navette.'},",
+  "merch:{n:'La boutique souvenirs',i:'🛍️',f:'#ff6a3d',items:['vip','navette'],d:'Porte-bonheur, ticket de navette… et les souvenirs qui te manquent (10 macarons).'},")
 
 # Blind test : 10 chansons par partie (5 françaises, 5 internationales), en duel d'étape comme en jeu libre
 R("const n=duel?4:6;DZF=0;", "const n=10;DZF=0;")

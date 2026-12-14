@@ -832,7 +832,7 @@ const ITEMS={
 const SHOPS={
   banque:{n:'La pâtisserie',i:'🧁',f:'#ff8fb1',items:['d2','d3'],d:'Des douceurs pour avancer plus vite.'},
   bar:{n:'Le comptoir',i:'☕',f:'#b23ad6',items:['bouchon','vol'],d:'De quoi embêter l\'autre… ou racheter un souvenir qui te manque (10 macarons).'},
-  merch:{n:'La boutique souvenirs',i:'🛍️',f:'#ff6a3d',items:['vip','navette'],d:'Porte-bonheur et ticket de navette.'},
+  merch:{n:'La boutique souvenirs',i:'🛍️',f:'#ff6a3d',items:['vip','navette'],d:'Porte-bonheur, ticket de navette… et les souvenirs qui te manquent (10 macarons).'},
 };
 const TY={
   blue:{f:'#2f6bff',i:'+3',n:'Case bleue',d:'+3 macarons.'},
@@ -2027,7 +2027,7 @@ async function aspiratorShift(p){
   if(v>0)gain(p,v);else toast(`${esc(p.nick)} n'a rien ramassé`,'var(--bad)');
 }
 
-const SOUV_PRICE=10;
+const SOUV_PRICE=10,SOUV_SHOPS=['bar','merch'];
 function souvMissing(p){return SCENE_ORDER.filter(k=>!p.souvenirs.includes(k)&&S.players.some(o=>o.id!==p.id&&o.souvenirs.includes(k)))}
 async function souvBuy(p){
   const miss=souvMissing(p);
@@ -2042,10 +2042,10 @@ async function souvBuy(p){
 async function shop(p,key,passing){
   const s=SHOPS[key];
   const ch=s.items.map(k=>{const it=ITEMS[k];const full=k!=='vip'&&p.items.length>=3,has=k==='vip'&&p.vip;return{label:`${itemIcon(k,36)} ${it.n} · ${it.c} ${DUCK}`,value:k,disabled:p.ducks<it.c||full||has}});
-  if(key==='bar'){const m=souvMissing(p);ch.push({label:m.length?`📸 Racheter un souvenir · ${SOUV_PRICE} ${DUCK}`:'📸 Aucun souvenir ne te manque',value:'souv',disabled:!m.length||p.ducks<SOUV_PRICE})}
+  if(SOUV_SHOPS.includes(key)){const m=souvMissing(p);ch.push({label:m.length?`📸 Racheter un souvenir · ${SOUV_PRICE} ${DUCK}`:'📸 Aucun souvenir ne te manque',value:'souv',disabled:!m.length||p.ducks<SOUV_PRICE})}
   ch.push({label:passing?'Continuer sans acheter':'Ne rien acheter',value:null,cls:'ghost'});
   const k=await ask({icon:s.i,title:s.n,color:s.f,
-    body:`<p>${esc(p.nick)}, tu as <b>${p.ducks}</b> ${DUCK}. Un achat par passage, 3 objets maximum dans le sac.</p><div class="itemlist">${s.items.map(k=>`<div class="irow">${itemIcon(k,64)}<div><b>${ITEMS[k].n}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>${key==='bar'?`<p class="svnote">📸 Ici, tu peux aussi racheter un souvenir qui te manque : ${SOUV_PRICE} ${DUCK}.</p>`:''}`,choices:ch});
+    body:`<p>${esc(p.nick)}, tu as <b>${p.ducks}</b> ${DUCK}. Un achat par passage, 3 objets maximum dans le sac.</p><div class="itemlist">${s.items.map(k=>`<div class="irow">${itemIcon(k,64)}<div><b>${ITEMS[k].n}</b><br>${ITEMS[k].d}</div></div>`).join('')}</div>${SOUV_SHOPS.includes(key)?`<p class="svnote">📸 Ici, tu peux aussi racheter un souvenir qui te manque : ${SOUV_PRICE} ${DUCK}.</p>`:''}`,choices:ch});
   if(!k)return;
   if(k==='souv'){if(!(await souvBuy(p)))return shop(p,key,passing);return}
   p.ducks-=ITEMS[k].c;
@@ -2931,7 +2931,7 @@ function rules(){
   <p><b>Le plateau avance</b> du lycée hôtelier de Challes-les-Eaux jusqu'en 2026. Anita part côté cuisine, Benjamin côté salle. Les voyages en Inde se font en avion ✈️.</p>
   <p><b>Les grandes étapes 🛑 :</b> arrêt obligatoire, même avec un gros dé. Chaque pas en trop rapporte 1 macaron. Le premier arrivé gagne 3 macarons et attend l'autre (+2 macarons par tour d'attente). Une fois réunis, on vit le moment ensemble, puis un défi à deux désigne qui remporte le souvenir. En cas d'égalité, il revient au premier arrivé.</p>
   <p><b>Les cases souvenirs 📸</b> (l'hôtel, le fournil, l'escalier, prof à Moûtiers, le diplôme, le concours, l'hôpital) : +3 macarons, +5 si c'est ton souvenir.</p>
-  <p><b>Trois boutiques :</b> la pâtisserie (dé doré, double dé), le comptoir (embouteillage, petit larcin, souvenir manquant à 10 macarons) et la boutique souvenirs (porte-bonheur, navette). On achète en passant devant.</p>
+  <p><b>Trois boutiques :</b> la pâtisserie (dé doré, double dé), le comptoir (embouteillage, petit larcin) et la boutique souvenirs (porte-bonheur, navette). Les deux dernières revendent aussi les souvenirs manquants (10 macarons).</p>
   <p><b>Pouvoirs</b> (une fois, puis rechargeables sur les cases 🔋) : Anita peut relancer son dé, Benjamin choisit le défi de la prochaine grande étape et gagne 10 macarons de plus s'il le remporte.</p>
   <p><b>Le dé</b> va de 1 à 4. À la pâtisserie, on peut acheter un dé doré 🌟 (1 à 6) ou un double dé 🎲 (deux dés de 1 à 4), pour un lancer.</p>
   <p><b>Mini-jeux :</b> seulement aux grandes étapes, pour gagner le souvenir. À l'arrivée, l'album de vos souvenirs.</p>
