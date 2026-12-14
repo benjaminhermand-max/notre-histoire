@@ -138,6 +138,22 @@ R("et la boutique souvenirs (porte-bonheur, navette). On achète en passant deva
 R("merch:{n:'La boutique souvenirs',i:'🛍️',f:'#ff6a3d',items:['vip','navette'],d:'Porte-bonheur et ticket de navette.'},",
   "merch:{n:'La boutique souvenirs',i:'🛍️',f:'#ff6a3d',items:['vip','navette'],d:'Porte-bonheur, ticket de navette… et les souvenirs qui te manquent (10 macarons).'},")
 
+# ======================================================================
+# Plus de pouvoirs de personnage, et la borne de recharge 🔋 devient une case 💋
+# ======================================================================
+R("async function coqDefi(p,force,duo){", "const POWERS=false;\nasync function coqDefi(p,force,duo){")
+R("if(!p.powerUsed&&p.id!=='anita')ch.push({label:`⚡ ${def(p).power}`,value:'power'});", "")
+R("if(p.id==='anita'&&!p.powerUsed){", "if(POWERS&&p.id==='anita'&&!p.powerUsed){")
+R("meta.push(p.powerUsed?'⚡ utilisé':'⚡ dispo');", "if(POWERS)meta.push(p.powerUsed?'⚡ utilisé':'⚡ dispo');")
+PD = "<div class=\"pdsec\">⚡ Pouvoir : ${esc(d.power)} ${p.powerUsed?'<em>(déjà utilisé)</em>':'<em class=\"ok\">(disponible)</em>'}<br><small>${d.pdesc}</small></div>"
+R(PD, "${POWERS?`" + PD + "`:''}")
+R("<p class=\"sppw\">⚡ Pouvoir : ${d.pdesc}</p>", "")
+R("<p><b>Pouvoirs</b> (une fois, puis rechargeables sur les cases 🔋) : Anita peut relancer son dé, Benjamin choisit le défi de la prochaine grande étape et gagne 10 macarons de plus s'il le remporte.</p>", "")
+R("+btn('give|power','Recharger le pouvoir')", "")
+R("['mariagefr','fa3',[[1700,930],[1880,880]],['recharge','coquin']],", "['mariagefr','fa3',[[1700,930],[1880,880]],['coquin','coquin']],")
+R("{i:'☕',t:'Petit café serré',x:'Ton pouvoir se recharge. S\\'il était encore disponible, +3 macarons.',f:async p=>{if(p.powerUsed){p.powerUsed=false;renderHUD();toast(`🔋 Pouvoir ${deN(esc(p.nick))} rechargé`,p.color)}else gain(p,3)}},",
+  "{i:'☕',t:'Petit café serré',x:'Un petit café serré pour repartir du bon pied : +3 macarons.',f:async p=>{gain(p,3)}},")
+
 # Blind test : 10 chansons par partie (5 françaises, 5 internationales), en duel d'étape comme en jeu libre
 R("const n=duel?4:6;DZF=0;", "const n=10;DZF=0;")
 R("en français et en anglais (6 extraits, 4 en duel).", "en français et en anglais : 10 chansons par partie.")
