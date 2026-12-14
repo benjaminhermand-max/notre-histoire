@@ -1,4 +1,4 @@
-# Notre Histoire, partie 16 (v1.6) : pendant « Le moment propice », des photos de la cérémonie surgissent
+# Notre Histoire, partie 16 (v1.6, v1.6.1) : pendant « Le moment propice », des photos de la cérémonie surgissent
 # pour déconcentrer les joueurs. Les photos sont chiffrées (AES-256-GCM, assets/mottai.bin) ; la clé n'est
 # jamais dans le dépôt : elle arrive sur la tablette par un lien à ouvrir une fois (#cle=…).
 import sys, os
@@ -62,6 +62,10 @@ S = S.replace(src, new)
 R("      <h3>🎧 Spotify</h3>", """      <h3>📸 Photos de la cérémonie</h3>
       <p class="tag" style="font-size:14px">${load('nh-phk')?'✅ Débloquées sur cette tablette : elles surgissent pendant « Le moment propice ».':'🔒 Pour qu\\'elles surgissent pendant « Le moment propice », ouvre une fois le lien secret sur cette tablette.'}</p>
       <h3>🎧 Spotify</h3>""")
+
+# ---- v1.6.1 : en mode à deux, la règle de la carte devient une règle de base, annoncée au début (textes chiffrés)
+R("if(COQ.on&&S.coq&&S.coq.d1&&vals.includes(1))await info('🎲','Règle coquine',esc(S.coq.d1)", "if(COQ.on&&COQ.d.d1&&vals.includes(1))await info('🎲','Règle coquine',esc(COQ.d.d1)")
+R("    await ask({plain:true,icon:'🎓',title:'Rentrée 2010 au lycée hôtelier',", "    if(COQ.on&&COQ.d.d1i)await info('🎲','Règle coquine',esc(COQ.d.d1i),'#ff3d7f');\n    await ask({plain:true,icon:'🎓',title:'Rentrée 2010 au lycée hôtelier',")
 
 # ---- Styles : photo façon polaroïd qui surgit en tournant
 R("</style>", """/* v1.6 : photos du moment propice */
