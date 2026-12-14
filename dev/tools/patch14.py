@@ -300,5 +300,5 @@ R("</style>", """.dvhb{display:flex;gap:8px;align-items:center}
 @media (max-aspect-ratio:1/1){.hmtl{display:none}.hmrow{gap:8px}.hmcard{width:22vw;padding:8px 4px}}
 </style>""")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh14.html'), 'w', encoding='utf-8').write(S)
 print('patch14 ok')
