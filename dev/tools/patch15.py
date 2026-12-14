@@ -1,4 +1,4 @@
-# Notre Histoire, partie 15 (v1.5) : la roue de la fortune se joue à deux (un seul tour de roue),
+# Notre Histoire, partie 15 (v1.5, v1.5.1) : la roue de la fortune se joue à deux (un seul tour de roue),
 # avec des gages en plus en mode à deux, et la dernière ligne droite passe en cases 💋.
 # Les textes des gages sont dans le contenu chiffré (assets/defis.b64), jamais en clair ici.
 import sys, os
@@ -104,6 +104,10 @@ R("btn('coq|k','🔥 Carte du soir')+btn('coq|prog','Programme du soir')",
   "btn('coq|k','🔥 Carte du soir')+btn('coq|w','🎡 Gage de la roue')+btn('coq|prog','Programme du soir')")
 R("if(k==='coq'){if(v==='prog')await coqProgramme();else await coqDefi(P,v==='k'?'k':+v);return}",
   "if(k==='coq'){if(v==='prog')await coqProgramme();else if(v==='w'){const G=wheelGages(P);if(G.length){const g=pick(G);wheelSeen(g);await coqGage(P,g)}}else await coqDefi(P,v==='k'?'k':+v);return}")
+
+# ---- v1.5.1 : une carte du mode à deux reste valable jusqu'à la fin de la partie, avec un rappel automatique
+R("if(res==='ok'){st(p,'coq');gain(p,3)}", "if(res==='ok'){st(p,'coq');gain(p,3);if(card.d1)S.coq.d1=card.d1}")
+R("  await sleep(1000);d.hidden=true;\n  const six=0;", "  await sleep(1000);d.hidden=true;\n  if(COQ.on&&S.coq&&S.coq.d1&&vals.includes(1))await info('🎲','Règle coquine',esc(S.coq.d1).replace(/\\{moi\\}/g,`<b style=\"color:${p.color}\">${esc(p.nick)}</b>`),'#ff3d7f');\n  const six=0;")
 
 # ---- Styles : roue plus grande, libellés plus lisibles, carte de gage
 R("</style>", """/* v1.5 : roue à deux */
