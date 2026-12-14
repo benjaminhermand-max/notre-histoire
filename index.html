@@ -3063,7 +3063,7 @@ MG.mime.sec='irl';MG.agent.sec='irl';MG.defi.sec='irl';
 const DUEL_GAMES=['reflexe','shifumi','corde','chrono','aspi','gobelets','memory','plusmoins','blind'];
 const duelPool=()=>DUEL_GAMES.filter(k=>MG[k]&&(!MG[k].need||MG[k].need()));
 for(const k of Object.keys(MG))if(!['reflexe','aspi','shifumi','chrono','corde','dessin','theme','interdit','defi','gobelets','memory','plusmoins','blind'].includes(k))delete MG[k];
-Object.assign(MG,{bague:{n:'Le jeu de la bague',i:'💍',etape:1,d:'Comme au mariage : une jarre de lait et de pétales, une bague cachée au fond. Buzzez dès que la bague apparaît, pas avant. Faux départ : bloqué pour la manche. 3 manches.'},couette:{n:'La couette',i:'🛏️',etape:1,duelOnly:1,d:'Première nuit dans votre appartement : chacun tire la couette de son côté. Tapotez votre zone le plus vite possible !'},biberon:{n:'Qui se lève pour le biberon ?',i:'🍼',etape:1,d:'Shi-fu-mi au milieu de la nuit : le premier à 2 points reste au lit, l\'autre se lève pour le biberon !'},propice:{n:'Le moment propice',i:'🕰️',etape:1,d:'La cérémonie commence à l\'heure propice. 3 manches : 7, 10 et 13 secondes, dans le désordre. Buzzez pile au bon moment, sans voir le chrono.'},pminde:{n:'Plus ou moins · spécial Inde',i:'🇮🇳',etape:1,d:'4 manches, une question chiffrée sur l\'Inde et vos voyages. Chacun son tour, tapez un nombre : la tablette répond « plus » ou « moins ».'}});
+Object.assign(MG,{bague:{n:'Le jeu de la bague',i:'💍',etape:1,d:'Comme au mariage : une jarre de lait et de pétales, une bague cachée au fond. Buzzez dès que la bague apparaît, pas avant. Faux départ : bloqué pour la manche. 3 manches.'},couette:{n:'La couette',i:'🛏️',etape:1,duelOnly:1,d:'Première nuit dans votre appartement : chacun tire la couette de son côté. Tapotez votre zone le plus vite possible !'},biberon:{n:'Qui se lève pour le biberon ?',i:'🍼',etape:1,d:'Shi-fu-mi au milieu de la nuit : le gagnant reste au lit, le perdant se lève pour le biberon !'},propice:{n:'Le moment propice',i:'🕰️',etape:1,d:'La cérémonie commence à l\'heure propice. 3 manches : 7, 10 et 13 secondes, dans le désordre. Buzzez pile au bon moment, sans voir le chrono.'},pminde:{n:'Plus ou moins · spécial Inde',i:'🇮🇳',etape:1,d:'4 manches, une question chiffrée sur l\'Inde et vos voyages. Chacun son tour, tapez un nombre : la tablette répond « plus » ou « moins ».'}});
 const ETAPE_GAME={rencontre:'reflexe',motte:'gobelets',verdun:'memory',mariageinde:'bague',mariagefr:'blind',inde2020:'pminde',cles:'couette',luna:'biberon',mottai:'propice'};
 function etapeGame(k){let g=ETAPE_GAME[k];if(!g||!MG[g]||!RUN[g]||(MG[g].need&&!MG[g].need()))g='reflexe';return g}
 
@@ -3210,15 +3210,16 @@ function freeMode(reset){
   if(reset||!S||!S.free){newGame(ROUNDS);S.free=true;S.phase='free';FREE={};S.players.forEach(p=>FREE[p.id]=0)}
   const t=$('#title');t.hidden=false;
   const ks=Object.keys(MG).filter(k=>(!MG[k].need||MG[k].need())&&!MG[k].irl&&!MG[k].sec&&!MG[k].etape);
+  const ke=Object.keys(ETAPE_GAME).map(e=>ETAPE_GAME[e]).filter(k=>MG[k]&&MG[k].etape),etl=k=>{const e=Object.keys(ETAPE_GAME).find(x=>ETAPE_GAME[x]===k);return e?`${SC[e].name} · ${SC[e].year}`:''};
   const ki=['agent','mime',...Object.keys(MG).filter(k=>MG[k].irl),'defi'].filter(k=>MG[k]&&(!MG[k].need||MG[k].need()));
-  const tile=k=>`<button class="fcardg${MG[k].irl||MG[k].sec?' irl':''}" data-k="${k}"><span>${MG[k].i}</span><b>${k==='defi'?'Défi au hasard':MG[k].n}</b><small>${MG[k].pair?'Benoît vs Panoramix':MG[k].duelOnly?'Face à face':MG[k].irl||MG[k].sec?'Dans la vraie vie':'À deux'}</small></button>`;
+  const tile=k=>`<button class="fcardg${MG[k].irl||MG[k].sec?' irl':''}" data-k="${k}"><span>${MG[k].i}</span><b>${k==='defi'?'Défi au hasard':MG[k].n}</b><small>${MG[k].etape?etl(k):MG[k].pair?'Benoît vs Panoramix':MG[k].duelOnly?'Face à face':MG[k].irl||MG[k].sec?'Dans la vraie vie':'À deux'}</small></button>`;
   const rows=[...S.players].sort((a,b)=>FREE[b.id]-FREE[a.id]);
   t.innerHTML=`<div class="tin"><div class="logo" style="font-size:clamp(34px,6vmin,60px)">Jeux libres<span>Choisissez un mini-jeu, sans plateau</span></div>
     <div class="trow">${rows.map((p,i)=>`<span class="filebtn" style="border-color:${p.color}">${avatarHTML(p,30)} <b>${esc(p.nick)}</b> · ${FREE[p.id]} 🏆</span>`).join('')}</div>
-    <h3 class="fsec">🕹️ Mini-jeux sur la tablette</h3><div class="fgrid">${ks.map(tile).join('')}</div><h3 class="fsec">🎤 Jeux IRL</h3><div class="fgrid">${ki.map(tile).join('')}</div>
+    <h3 class="fsec">🕹️ Mini-jeux sur la tablette</h3><div class="fgrid">${ks.map(tile).join('')}</div><h3 class="fsec">💞 Les jeux des grandes étapes</h3><div class="fgrid">${ke.map(tile).join('')}</div><h3 class="fsec">🎤 Jeux IRL</h3><div class="fgrid">${ki.map(tile).join('')}</div>
     <div class="trow"><button class="btn" id="fRand">🎲 Au hasard</button><button class="btn ghost" id="fBack">⬅ Accueil</button><button class="filebtn" id="fRst">Remettre les scores à zéro</button></div></div>`;
   t.querySelectorAll('.fcardg').forEach(b=>b.onclick=()=>freePlay(b.dataset.k));
-  $('#fRand').onclick=()=>freePlay(pick(ks.filter(k=>!MG[k].duelOnly)));
+  $('#fRand').onclick=()=>freePlay(pick([...ks,...ke].filter(k=>!MG[k].duelOnly)));
   $('#fBack').onclick=()=>{S=null;titleScreen('main')};
   $('#fRst').onclick=()=>freeMode(true);
 }
@@ -3227,8 +3228,8 @@ async function freePlay(g){
   const m=MG[g];let pl=[...S.players].sort((a,b)=>a.seat-b.seat);
   $('#title').hidden=true;
   if(m.duelOnly){
-    const pairs=[[0,1],[0,2],[1,2]].map(([a,b])=>[pl[a],pl[b]]).filter(pr=>!m.pair||pr.every(x=>m.pair.includes(x.id)));
-    const i=await ask({icon:m.i,title:m.n,body:'Qui s\'affronte ?',color:'#13a58e',choices:[...pairs.map((pr,i)=>({label:`${pr[0].nick} vs ${pr[1].nick}`,value:i,cls:i?'':'primary'})),{label:'Annuler',value:-1,cls:'ghost'}]});
+    const pairs=[[0,1],[0,2],[1,2]].map(([a,b])=>[pl[a],pl[b]]).filter(pr=>pr[0]&&pr[1]&&(!m.pair||pr.every(x=>m.pair.includes(x.id))));
+    const i=pairs.length===1?await ask({icon:m.i,title:m.n,body:`<p>${m.d}</p>`,color:'#13a58e',choices:[{label:'C\'est parti !',value:0,cls:'primary'},{label:'Retour',value:-1,cls:'ghost'}]}):await ask({icon:m.i,title:m.n,body:'Qui s\'affronte ?',color:'#13a58e',choices:[...pairs.map((pr,i)=>({label:`${pr[0].nick} vs ${pr[1].nick}`,value:i,cls:i?'':'primary'})),{label:'Annuler',value:-1,cls:'ghost'}]});
     if(i<0){freeMode();return}pl=pairs[i];
   }else{
     const ok=await ask({icon:m.i,title:m.n,body:`<p>${m.d}</p>`,color:'#13a58e',choices:[{label:'C\'est parti !',value:1,cls:'primary'},{label:'Retour',value:0,cls:'ghost'}]});

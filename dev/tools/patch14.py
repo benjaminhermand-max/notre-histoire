@@ -225,7 +225,7 @@ let numDeckIn=[];function nextNumIn(){if(!numDeckIn.length)numDeckIn=shuffle(NUM
 lines = S.split('\n')
 idx = [i for i, l in enumerate(lines) if l.startswith("for(const k of Object.keys(MG))if(![") and 'delete MG[k]' in l]
 if len(idx) != 1: sys.exit('ligne de tri des mini-jeux introuvable')
-lines.insert(idx[0] + 1, r"""Object.assign(MG,{bague:{n:'Le jeu de la bague',i:'💍',etape:1,d:'Comme au mariage : une jarre de lait et de pétales, une bague cachée au fond. Buzzez dès que la bague apparaît, pas avant. Faux départ : bloqué pour la manche. 3 manches.'},couette:{n:'La couette',i:'🛏️',etape:1,duelOnly:1,d:'Première nuit dans votre appartement : chacun tire la couette de son côté. Tapotez votre zone le plus vite possible !'},biberon:{n:'Qui se lève pour le biberon ?',i:'🍼',etape:1,d:'Shi-fu-mi au milieu de la nuit : le premier à 2 points reste au lit, l\'autre se lève pour le biberon !'},propice:{n:'Le moment propice',i:'🕰️',etape:1,d:'La cérémonie commence à l\'heure propice. 3 manches : 7, 10 et 13 secondes, dans le désordre. Buzzez pile au bon moment, sans voir le chrono.'},pminde:{n:'Plus ou moins · spécial Inde',i:'🇮🇳',etape:1,d:'4 manches, une question chiffrée sur l\'Inde et vos voyages. Chacun son tour, tapez un nombre : la tablette répond « plus » ou « moins ».'}});
+lines.insert(idx[0] + 1, r"""Object.assign(MG,{bague:{n:'Le jeu de la bague',i:'💍',etape:1,d:'Comme au mariage : une jarre de lait et de pétales, une bague cachée au fond. Buzzez dès que la bague apparaît, pas avant. Faux départ : bloqué pour la manche. 3 manches.'},couette:{n:'La couette',i:'🛏️',etape:1,duelOnly:1,d:'Première nuit dans votre appartement : chacun tire la couette de son côté. Tapotez votre zone le plus vite possible !'},biberon:{n:'Qui se lève pour le biberon ?',i:'🍼',etape:1,d:'Shi-fu-mi au milieu de la nuit : le gagnant reste au lit, le perdant se lève pour le biberon !'},propice:{n:'Le moment propice',i:'🕰️',etape:1,d:'La cérémonie commence à l\'heure propice. 3 manches : 7, 10 et 13 secondes, dans le désordre. Buzzez pile au bon moment, sans voir le chrono.'},pminde:{n:'Plus ou moins · spécial Inde',i:'🇮🇳',etape:1,d:'4 manches, une question chiffrée sur l\'Inde et vos voyages. Chacun son tour, tapez un nombre : la tablette répond « plus » ou « moins ».'}});
 const ETAPE_GAME={rencontre:'reflexe',motte:'gobelets',verdun:'memory',mariageinde:'bague',mariagefr:'blind',inde2020:'pminde',cles:'couette',luna:'biberon',mottai:'propice'};
 function etapeGame(k){let g=ETAPE_GAME[k];if(!g||!MG[g]||!RUN[g]||(MG[g].need&&!MG[g].need()))g='reflexe';return g}""")
 S = '\n'.join(lines)
@@ -237,6 +237,20 @@ S = '\n'.join(lines)
 R("const game=(S.forced&&MG[S.forced]&&duelPool().includes(S.forced))?S.forced:pick(duelPool()),m=MG[game],boost=!!S.bizuDouble;S.forced=null;S.bizuDouble=false;",
   "const game=etapeGame(k),m=MG[game],boost=false;S.forced=null;S.bizuDouble=false;")
 R("const ks=Object.keys(MG).filter(k=>(!MG[k].need||MG[k].need())&&!MG[k].irl&&!MG[k].sec);", "const ks=Object.keys(MG).filter(k=>(!MG[k].need||MG[k].need())&&!MG[k].irl&&!MG[k].sec&&!MG[k].etape);")
+
+# Les 5 jeux habillés aussi dans les Mini-jeux de l'accueil, dans leur propre rubrique, avec leur étape
+R("const ki=['agent','mime',...Object.keys(MG).filter(k=>MG[k].irl),'defi']",
+  "const ke=Object.keys(ETAPE_GAME).map(e=>ETAPE_GAME[e]).filter(k=>MG[k]&&MG[k].etape),etl=k=>{const e=Object.keys(ETAPE_GAME).find(x=>ETAPE_GAME[x]===k);return e?`${SC[e].name} · ${SC[e].year}`:''};\n  const ki=['agent','mime',...Object.keys(MG).filter(k=>MG[k].irl),'defi']")
+R("<small>${MG[k].pair?'Benoît vs Panoramix':MG[k].duelOnly?'Face à face'", "<small>${MG[k].etape?etl(k):MG[k].pair?'Benoît vs Panoramix':MG[k].duelOnly?'Face à face'")
+R("<div class=\"fgrid\">${ks.map(tile).join('')}</div><h3 class=\"fsec\">🎤 Jeux IRL</h3>",
+  "<div class=\"fgrid\">${ks.map(tile).join('')}</div><h3 class=\"fsec\">💞 Les jeux des grandes étapes</h3><div class=\"fgrid\">${ke.map(tile).join('')}</div><h3 class=\"fsec\">🎤 Jeux IRL</h3>")
+R("$('#fRand').onclick=()=>freePlay(pick(ks.filter(k=>!MG[k].duelOnly)));", "$('#fRand').onclick=()=>freePlay(pick([...ks,...ke].filter(k=>!MG[k].duelOnly)));")
+
+# Mini-jeux en face à face : à deux, plus de choix de duel (il cherchait un 3e joueur et plantait)
+R("const pairs=[[0,1],[0,2],[1,2]].map(([a,b])=>[pl[a],pl[b]]).filter(pr=>!m.pair||pr.every(x=>m.pair.includes(x.id)));",
+  "const pairs=[[0,1],[0,2],[1,2]].map(([a,b])=>[pl[a],pl[b]]).filter(pr=>pr[0]&&pr[1]&&(!m.pair||pr.every(x=>m.pair.includes(x.id))));")
+R("const i=await ask({icon:m.i,title:m.n,body:'Qui s\\'affronte ?',",
+  "const i=pairs.length===1?await ask({icon:m.i,title:m.n,body:`<p>${m.d}</p>`,color:'#13a58e',choices:[{label:'C\\'est parti !',value:0,cls:'primary'},{label:'Retour',value:-1,cls:'ghost'}]}):await ask({icon:m.i,title:m.n,body:'Qui s\\'affronte ?',")
 
 # Blind test : 10 chansons par partie (5 françaises, 5 internationales), en duel d'étape comme en jeu libre
 R("const n=duel?4:6;DZF=0;", "const n=10;DZF=0;")
