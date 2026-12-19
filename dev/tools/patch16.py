@@ -75,5 +75,5 @@ R("</style>", """/* v1.6 : photos du moment propice */
 @keyframes phin{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.2)}14%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scale(1.05)}24%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}80%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(calc(var(--r) * 1.5)) scale(.9)}}
 </style>""")
 
-open(os.path.join(BASE, 'src/game_nh.html'), 'w', encoding='utf-8').write(S)
+open(os.path.join(BASE, 'src/game_nh16.html'), 'w', encoding='utf-8').write(S)
 print('patch16 ok')
